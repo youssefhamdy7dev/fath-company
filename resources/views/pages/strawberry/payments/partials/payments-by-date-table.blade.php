@@ -36,7 +36,7 @@
                 </tr>
             </thead>
 
-            <tbody>
+            <tbody class="table-danger">
                 @php
                     $i = 1;
                 @endphp
@@ -158,7 +158,7 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        initDeleteHandler('strawberry-payment');
+        initDeleteHandler('strawberryPayment');
 
         const deleteButtons = document.querySelectorAll('.delete-btn');
         const deleteForm = document.getElementById('deleteStrawberryPaymentForm');

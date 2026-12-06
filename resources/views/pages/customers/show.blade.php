@@ -59,10 +59,12 @@
                 سجل المشتروات والتحصيلات <i class="bi bi-cart4"></i>
             </a>
 
-            {{-- Payments --}}
-            {{-- <a href="{{ route('customers.payments', $customer->id) }}" class="btn btn-dark px-4">
-                سجل التحصيل <i class="bi bi-list-columns"></i>
-            </a> --}}
+            {{-- Strawberry Purchases --}}
+            @if ($customer->strawberryPurchases()->exists())
+                <a href="{{ route('customers.strawberry-purchases', $customer->id) }}" class="btn btn-outline-danger px-4">
+                    سجل حساب الفراولة <i class="bi bi-cart4"></i>
+                </a>
+            @endif
 
             {{-- Edit --}}
             <a href="{{ route('customers.edit', $customer->id) }}" class="btn btn-warning px-4">

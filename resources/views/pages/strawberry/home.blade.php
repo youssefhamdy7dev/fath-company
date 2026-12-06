@@ -11,12 +11,13 @@
         </h4>
 
         <div class="row g-4 gap-4 justify-content-center" dir="rtl">
+            <x-dashboard-card title="زبائن الفراولة" icon="bi-people" color="info" :link="route('strawberry-customers')" />
+
             <x-dashboard-card title="العمومى للفراولة" icon="bi-clipboard-data-fill" color="dark" :link="route('strawberry-customer-payments.dashboard')" />
 
             <x-dashboard-card title="عربات الفراولة" icon="bi-truck-front-fill" color="primary" :link="route('strawberry-trucks.index')" />
 
             <x-dashboard-card title="تحصيل الفراولة" icon="bi-cash-stack" color="success" :link="route('strawberry-customer-payments.index')" />
-
         </div>
     </div>
 @endsection

@@ -26,11 +26,12 @@
                         <thead class="table-secondary">
 
                             <tr>
+                                <th>#</th>
                                 <th>حساب الزبون</th>
                                 <th>اسم الزبون</th>
                                 <th>المنطقة</th>
                                 <th class="text-success fw-bold">التحصيل</th>
-                                <th class="text-warning fw-bold">الخصم</th>
+                                <th class="text-warning-emphasis fw-bold">الخصم</th>
                                 <th class="text-danger fw-bold">ما تبقى بعد التحصيل</th>
                             </tr>
 
@@ -51,7 +52,7 @@
                                     @endphp
 
                                     <tr class="table-primary">
-                                        <td colspan="6" class="fw-bold text-center">
+                                        <td colspan="7" class="fw-bold text-center">
                                             {{ $currentLocation ?: 'بدون منطقة' }}
                                         </td>
                                     </tr>
@@ -72,6 +73,9 @@
                                 @endphp
 
                                 <tr data-customer-row data-customer-name="{{ $customer->name }}">
+
+                                    {{-- Customer Index --}}
+                                    <td></td>
 
                                     {{-- Customer Balance Before Collection --}}
                                     <td>
@@ -102,7 +106,7 @@
 
 
                                     {{-- Discount --}}
-                                    <td class="text-warning fw-bold">
+                                    <td class="text-warning-emphasis fw-bold">
                                         @if ($discountAmount > 0)
                                             {{ transform_numeric_value($discountAmount) }}
                                         @else

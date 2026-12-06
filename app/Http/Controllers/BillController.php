@@ -173,7 +173,6 @@ class BillController extends Controller
     public function destroy(Bill $bill)
     {
         $bill->delete();
-
-        return redirect()->back();
+        return redirect()->back()->with('success', 'تم حذف الفاتورة بنجاح');
     }
 }

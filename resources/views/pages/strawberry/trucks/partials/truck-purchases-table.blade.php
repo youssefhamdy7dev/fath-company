@@ -1,8 +1,22 @@
 <div class="card shadow-sm p-4" dir="rtl">
-    <h4 class="text-center mb-3">
-        قائمة التوزيع
-    </h4>
+    <div class="position-relative d-flex align-items-center justify-content-start mb-3">
+        {{-- Customer name search --}}
+        @if (!$truck->truckFruits->flatMap->customerPurchases->isEmpty())
+            <div class="input-group" style="width: 300px;">
+                <span class="input-group-text">
+                    <i class="bi bi-search"></i>
+                </span>
 
+                <input type="text" class="form-control" placeholder="ابحث باسم الزبون..." autocomplete="off"
+                    data-strawberry-search-input>
+            </div>
+        @endif
+
+        <h4 class="position-absolute start-50 translate-middle-x mb-3">
+            قائمة التوزيع
+        </h4>
+
+    </div>
     @if ($truck->truckFruits->flatMap->customerPurchases->isEmpty())
         <p class="text-center text-muted mb-0">لم يتم إضافة مشتروات بعد.</p>
     @else
@@ -23,7 +37,7 @@
                     </tr>
                 </thead>
 
-                <tbody>
+                <tbody data-strawberry-search-body>
                     {{-- Customer purchases --}}
                     @foreach ($truck->truckFruits as $tf)
                         @foreach ($tf->customerPurchases as $purchase)
@@ -31,8 +45,9 @@
                                 $dangerClass = $purchase->computed_class_name == 'نمرة 2' ? 'text-danger' : '';
                             @endphp
 
-                            <tr
+                            <tr data-strawberry-purchase-row data-customer-name="{{ $purchase->customer_name }}"
                                 class="{{ $purchase->date == $truck->date ? '' : ($purchase->date->isToday() ? 'table-info' : '') }}">
+
                                 {{-- Iterative number --}}
                                 <td class="{{ $dangerClass }}">
                                     {{ transform_numeric_value($loop->iteration) }}
@@ -294,6 +309,13 @@
                             @endforeach
                         @endforeach
                     @endif
+
+                    {{-- Search no-results message --}}
+                    <tr data-strawberry-no-results style="display: none;">
+                        <td colspan="10" class="text-center text-muted fw-bold fs-5 py-4">
+                            لا توجد مشتروات لهذا الزبون.
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -312,9 +334,16 @@
     @method('DELETE')
 </form>
 
-{{-- Purchase deletion handler --}}
+{{-- Purchase deletion and search handlers --}}
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+
+        /*
+        |--------------------------------------------------------------------------
+        | 1. Purchase deletion
+        |--------------------------------------------------------------------------
+        */
+
         initDeleteHandler('strawberryPurchase');
 
         const deleteButtons = document.querySelectorAll('.delete-btn');
@@ -325,5 +354,95 @@
                 deleteForm.action = this.dataset.url;
             });
         });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | 2. Customer name search
+        |--------------------------------------------------------------------------
+        */
+
+        const searchInput = document.querySelector(
+            '[data-strawberry-search-input]'
+        );
+
+        const tbody = document.querySelector(
+            '[data-strawberry-search-body]'
+        );
+
+        const noResultsRow = document.querySelector(
+            '[data-strawberry-no-results]'
+        );
+
+        if (!searchInput || !tbody || !noResultsRow) return;
+
+
+        // Cache all purchase rows.
+        const purchaseRows = Array.from(
+            tbody.querySelectorAll('[data-strawberry-purchase-row]')
+        );
+
+
+        // Cache all summary rows.
+        const summaryRows = Array.from(tbody.children).filter(row => {
+            return !row.hasAttribute('data-strawberry-purchase-row') &&
+                row !== noResultsRow;
+        });
+
+
+        // Normalize customer names.
+        function normalize(value) {
+            return value.trim().toLowerCase();
+        }
+
+
+        // Apply search.
+        function applySearch() {
+
+            const searchValue = normalize(searchInput.value);
+
+            let visibleCount = 0;
+
+            purchaseRows.forEach(row => {
+
+                const customerName = normalize(
+                    row.dataset.customerName || ''
+                );
+
+                const matches = customerName.includes(searchValue);
+
+                row.style.display = matches ? '' : 'none';
+
+                if (matches) {
+                    visibleCount++;
+                }
+
+            });
+
+
+            // Hide summary rows while searching.
+            summaryRows.forEach(row => {
+                row.style.display = searchValue ? 'none' : '';
+            });
+
+
+            // Show no-results message.
+            noResultsRow.style.display =
+                searchValue && visibleCount === 0 ? '' : 'none';
+
+        }
+
+
+        // Search with 250ms debounce.
+        let searchTimeout;
+
+        searchInput.addEventListener('input', function() {
+
+            clearTimeout(searchTimeout);
+
+            searchTimeout = setTimeout(applySearch, 250);
+
+        });
+
     });
 </script>

@@ -62,9 +62,11 @@
                                 تعديل <i class="bi bi-pencil-square ps-1"></i>
                             </a>
 
-                            <button class="btn btn-danger btn-sm delete-btn" data-id="{{ $bill->id }}"
+                            <button type="button" class="btn btn-danger btn-sm delete-btn"
+                                data-id="{{ $bill->id }}"
                                 data-name="{{ transform_numbers($bill->billing_date->format('d-m-Y')) }}"
-                                data-bs-toggle="modal" data-bs-target="#deleteBillModal">
+                                data-url="{{ route('bills.destroy', $bill->id) }}" data-bs-toggle="modal"
+                                data-bs-target="#deleteBillModal">
                                 حذف <i class="bi bi-trash"></i>
                             </button>
                         </td>

@@ -6,7 +6,10 @@
     <div class="card shadow-sm p-4 text-center">
 
         {{-- Top actions --}}
-        <div class="d-flex justify-content-end mb-3">
+        <div class="d-flex justify-content-between mb-3">
+            <a href="{{ route('strawberry') }}" class="btn btn-dark">
+                الرئيسية <i class="ps-1 bi bi-house"></i>
+            </a>
             <div class="d-flex gap-2">
                 <a href="{{ route('strawberry-customer-payments.daily.create') }}" class="btn btn-success">
                     تسجيل يومية تحصيل <i class="ps-1 bi bi-journal-plus"></i>

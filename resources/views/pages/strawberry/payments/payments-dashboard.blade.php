@@ -88,15 +88,20 @@
         {{-- Page Heading --}}
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h3 class="mb-0">العمومى <span class="badge bg-danger fs-5">فراولة</span></h3>
+            <a href="{{ route('strawberry') }}" class="btn btn-dark">
+                الرجوع للقائمة السابقة <i class="bi bi-arrow-up-left ps-1"></i>
+            </a>
         </div>
 
+        {{-- Session Status --}}
         <x-alerts.session-status />
 
         {{-- Filters --}}
         <div class="card shadow-sm mb-4 payments-filters-card">
             <div class="card-body">
 
-                <form id="paymentsFiltersForm" action="{{ route('strawberry-customer-payments.dashboard') }}" method="GET">
+                <form id="paymentsFiltersForm" action="{{ route('strawberry-customer-payments.dashboard') }}"
+                    method="GET">
 
                     <div class="row align-items-end g-3">
 
@@ -107,7 +112,7 @@
                                 اختر المناطق
                             </label>
 
-                            <x-places-dropdown :places="$places" :selected-place-keys="$selectedPlaceKeys" checkbox-name="places[]"
+                            <x-places-dropdown :places="$places" :selected-place-keys="[]" checkbox-name="places[]"
                                 checkbox-class="place-checkbox"
                                 button-class="btn btn-outline-secondary dropdown-toggle w-100 text-end d-flex justify-content-between align-items-center"
                                 :empty-means-all="false" />
@@ -155,6 +160,12 @@
 
             </div>
         </div>
+
+        {{-- Selected Date Heading --}}
+        <h2 id="paymentsDateHeading" class="text-center text-secondary fw-bold mb-4">
+            يوم: {{ $displayDate->copy()->locale('ar')->translatedFormat('l') }}
+            {{ transform_numbers($displayDate->format('d-m-Y')) }}
+        </h2>
 
         {{-- Tables --}}
         <div id="paymentsTables">
@@ -224,11 +235,11 @@
 
                     <div class="card-body text-center">
 
-                        <h5 class="text-warning fw-bold mb-3">
+                        <h5 class="text-warning-emphasis fw-bold mb-3">
                             إجمالى الخصومات
                         </h5>
 
-                        <h3 id="totalDailyDiscounts" class="text-warning fw-bolder mb-0">
+                        <h3 id="totalDailyDiscounts" class="text-warning-emphasis fw-bolder mb-0">
                             0
                         </h3>
 
@@ -275,6 +286,82 @@
             const container = document.getElementById('paymentsTables');
             const button = document.getElementById('applyFiltersButton');
             const nameInput = document.getElementById('searchCustomer');
+
+            const dateInput = document.getElementById('date');
+            const dateHeading = document.getElementById('paymentsDateHeading');
+
+            // ==========================================
+            // UPDATE SELECTED DATE HEADING
+            // ==========================================
+
+            function updateDateHeading() {
+
+                let selectedDate = dateInput._flatpickr?.selectedDates?.[0] ?? null;
+
+                // Fall back to parsing the input value if Flatpickr is unavailable
+                if (!selectedDate) {
+
+                    const dateValue = dateInput.value.trim();
+
+                    let match = dateValue.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+
+                    if (match) {
+
+                        selectedDate = new Date(
+                            Number(match[1]),
+                            Number(match[2]) - 1,
+                            Number(match[3])
+                        );
+
+                    } else {
+
+                        match = dateValue.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+
+                        if (match) {
+
+                            selectedDate = new Date(
+                                Number(match[3]),
+                                Number(match[2]) - 1,
+                                Number(match[1])
+                            );
+
+                        }
+
+                    }
+
+                }
+
+                if (
+                    !selectedDate ||
+                    Number.isNaN(selectedDate.getTime())
+                ) {
+                    dateHeading.textContent = '';
+                    return;
+                }
+
+                const weekday = new Intl.DateTimeFormat('ar-EG', {
+                    weekday: 'long'
+                }).format(selectedDate);
+
+                const day = String(selectedDate.getDate()).padStart(2, '0');
+                const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+                const year = selectedDate.getFullYear();
+
+                const formattedDate = `${day}-${month}-${year}`;
+
+                // Convert English digits to Arabic-Indic digits
+                const easternDigits = '٠١٢٣٤٥٦٧٨٩';
+
+                const arabicDate = formattedDate.replace(/\d/g, digit =>
+                    easternDigits[Number(digit)]
+                );
+
+                dateHeading.textContent = `يوم: ${weekday} ${arabicDate}`;
+
+            }
+
+            // Set the heading on initial page load
+            updateDateHeading();
 
             const dropdownLabel = document.getElementById('placesDropdownLabel');
 
@@ -422,6 +509,9 @@
                 let totalDiscounts = 0;
                 let totalRemaining = 0;
 
+                // Global index across all place groups
+                let currentIndex = 0;
+
                 const groupCards = container.querySelectorAll('[data-place-group]');
 
                 groupCards.forEach(card => {
@@ -445,30 +535,34 @@
 
                         if (matchesName) {
                             visibleCustomers++;
+                            currentIndex++;
+
+                            row.querySelector('td').textContent =
+                                currentIndex.toLocaleString('ar-EG');
                         }
 
                         // Calculate totals from ALL rows.
                         // Customer name search does NOT affect totals.
                         const cells = row.querySelectorAll('td');
 
-                        // Column 1: حساب الزبون (before collection)
+                        // Column 2: حساب الزبون (before collection)
                         totalBeforeCollection += parseAmount(
-                            cells[0]?.innerText
+                            cells[1]?.innerText
                         );
 
                         // Column 4: التحصيل
                         totalPayments += parseAmount(
-                            cells[3]?.innerText
+                            cells[4]?.innerText
                         );
 
-                        // Clolumn 5: الخصم
+                        // Column 5: الخصم
                         totalDiscounts += parseAmount(
-                            cells[4]?.innerText
+                            cells[5]?.innerText
                         );
 
                         // Column 6: ما تبقى بعد التحصيل
                         totalRemaining += parseAmount(
-                            cells[5]?.innerText
+                            cells[6]?.innerText
                         );
 
                     });
@@ -558,6 +652,9 @@
                         `${form.action}?${params.toString()}`
                     );
 
+                    // Update the date heading
+                    updateDateHeading();
+
                     // Reapply customer search and recalculate all totals
                     applyCustomerFilterAndTotals();
 
@@ -582,6 +679,10 @@
             // 8. INITIAL LOAD
             // ==========================================
 
+            // Update the date heading
+            updateDateHeading();
+
+            // Reapply customer search and recalculate all totals
             applyCustomerFilterAndTotals();
 
         });

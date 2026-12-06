@@ -6,6 +6,7 @@ use App\Http\Requests\StoreStrawberryPaymentRequest;
 use App\Http\Requests\UpdateStrawberryPaymentRequest;
 use App\Models\Customer;
 use App\Models\StrawberryCustomerPayment;
+use App\Models\StrawberryCustomerPurchase;
 use App\Services\StrawberryFinancialService;
 use App\Support\CustomerLocations;
 use Carbon\Carbon;
@@ -232,20 +233,21 @@ class StrawberryCustomerPaymentController extends Controller
             $customerIds
         );
 
-        // Keep only customers who purchased Strawberry and still have a balance.
+        // Keep only customers who purchased Strawberry.
         $customers = $allCustomers
             ->filter(function ($customer) use ($financialTotals) {
                 $totals = $financialTotals->get($customer->id);
 
                 $purchaseTotal = (int) ($totals->purchase_total ?? 0);
 
-                $balance = $this->financialService->calculateBalance(
-                    $purchaseTotal,
-                    $totals->payment_total ?? 0,
-                    $totals->discount_total ?? 0
-                );
+                // $balance = $this->financialService->calculateBalance(
+                //     $purchaseTotal,
+                //     $totals->payment_total ?? 0,
+                //     $totals->discount_total ?? 0
+                // );
 
-                return $purchaseTotal > 0 && $balance != 0;
+                return $purchaseTotal > 0;
+                // return $purchaseTotal > 0 && $balance != 0;
             })
             ->groupBy('location');
 
@@ -437,6 +439,19 @@ class StrawberryCustomerPaymentController extends Controller
 
         $allCustomerIds = $customers->pluck('id');
 
+        // Aggregate the number of Strawberry boxes purchased by each customer
+        // on the selected date, across all trucks and box types.
+        $boxesByCustomer = collect();
+
+        if ($allCustomerIds->isNotEmpty()) {
+            $boxesByCustomer = StrawberryCustomerPurchase::query()
+                ->whereIn('customer_id', $allCustomerIds)
+                ->whereDate('date', $startDate->toDateString())
+                ->selectRaw('customer_id, SUM(number_of_boxes) as total_boxes')
+                ->groupBy('customer_id')
+                ->pluck('total_boxes', 'customer_id');
+        }
+
         /*
     |--------------------------------------------------------------------------
     | 3. Aggregate Strawberry purchases before selected date
@@ -499,6 +514,7 @@ class StrawberryCustomerPaymentController extends Controller
             'customersByPlace',
             'paymentsByCustomer',
             'balancesByCustomer',
+            'boxesByCustomer',
             'displayDate',
             'date'
         );
@@ -506,7 +522,6 @@ class StrawberryCustomerPaymentController extends Controller
         if ($request->ajax()) {
             return view('pages.strawberry.payments.partials.tables', $data);
         }
-
         return view('pages.strawberry.payments.payments-dashboard', $data);
     }
 }

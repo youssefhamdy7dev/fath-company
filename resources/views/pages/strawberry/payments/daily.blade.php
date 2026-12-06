@@ -63,7 +63,7 @@
                     <thead class="table-dark">
                         <tr>
                             <th>#</th>
-                            <th>رصيد الفراولة السابق</th>
+                            <th>حساب الفراولة</th>
                             <th>الزبون</th>
                             <th>المبلغ</th>
                             <th>الخصم</th>
@@ -80,7 +80,7 @@
                             </tr>
 
                             @foreach ($customersInLoc as $customer)
-                                <tr>
+                                <tr class="table-danger">
                                     <td>
                                         {{ transform_numeric_value($loop->iteration) }}
                                     </td>

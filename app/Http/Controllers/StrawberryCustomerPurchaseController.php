@@ -17,7 +17,7 @@ class StrawberryCustomerPurchaseController extends Controller
             'message' => 'تمت إضافة عملية الشراء بنجاح.',
             'redirect_url' => route(
                 'strawberry-trucks.show',
-                $purchase->strawberryTruckFruit->truck->id
+                $purchase->truckFruit->truck->id
             ),
         ]);
     }
@@ -33,7 +33,7 @@ class StrawberryCustomerPurchaseController extends Controller
             'message' => 'تم تعديل عملية الشراء بنجاح.',
             'redirect_url' => route(
                 'strawberry-trucks.show',
-                $purchase->strawberryTruckFruit->truck->id
+                $purchase->truckFruit->truck->id
             ),
         ]);
     }

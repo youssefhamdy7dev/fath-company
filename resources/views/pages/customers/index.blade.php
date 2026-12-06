@@ -26,7 +26,7 @@
                 <label>المنطقة:</label>
 
                 {{-- Places multi-select --}}
-                <x-places-dropdown :places="$places" :selected-place-keys="array_keys($places)" checkbox-class="place-filter-checkbox"
+                <x-places-dropdown :places="$places" :selected-place-keys="[]" checkbox-class="place-filter-checkbox"
                     button-class="btn btn-outline-secondary d-flex justify-content-between align-items-center"
                     :empty-means-all="true" />
 
@@ -131,12 +131,6 @@
             */
 
             nameInput.value = '';
-
-            // All places are selected by default.
-            placeCheckboxes.forEach(checkbox => {
-                checkbox.checked = true;
-            });
-
 
             /*
             |--------------------------------------------------------------------------
@@ -305,6 +299,7 @@
                 const selectedLocations = getSelectedLocations();
 
                 let totalVisibleCustomers = 0;
+                let currentIndex = 0;
 
                 customerGroups.forEach(group => {
 
@@ -328,6 +323,10 @@
 
                             totalVisibleCustomers++;
 
+                            currentIndex++;
+
+                            customer.row.children[0].textContent = currentIndex.toLocaleString(
+                                'ar-EG');
                         }
 
                     });

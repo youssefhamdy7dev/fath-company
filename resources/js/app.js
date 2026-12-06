@@ -121,6 +121,7 @@ document.addEventListener('DOMContentLoaded', function () {
  * Generic delete modal handler
  * Works for any resource index page (clients, fruits, etc.)
  */
+
 window.initDeleteHandler = function (resourceName) {
     const deleteModal = document.getElementById(
         `delete${capitalize(resourceName)}Modal`
@@ -139,6 +140,7 @@ window.initDeleteHandler = function (resourceName) {
         truck: 'العربة',
         purchase: 'مشتروات العميل',
         payment: 'تحصيل العميل',
+        strawberryPayment: 'تحصيل فراولة العميل',
         bill: 'الفاتورة'
     };
 
@@ -148,24 +150,36 @@ window.initDeleteHandler = function (resourceName) {
     const confirmBtn = deleteModal.querySelector('[id$="Confirm"]');
 
     document.querySelectorAll('.delete-btn').forEach((btn) => {
+        if (btn.dataset.deleteHandlerBound === 'true') return;
+
+        btn.dataset.deleteHandlerBound = 'true';
+
         btn.addEventListener('click', function () {
             const itemId = this.dataset.id;
             const itemName = this.dataset.name;
             const itemType = resourceTranslation[resourceName] || '';
 
-            // Update modal body
-            modalBody.textContent =
-                `هل أنت متأكد من حذف ${itemType}: ${itemName}؟`;
+            if (modalBody) {
+                modalBody.textContent =
+                    `هل أنت متأكد من حذف ${itemType}: ${itemName}؟`;
+            }
 
-            // Update form action
-            deleteForm.action = `/${resourceName}s/${itemId}`;
+            // Use the exact URL supplied by the Blade button.
+            if (this.dataset.url) {
+                deleteForm.action = this.dataset.url;
+            }
         });
     });
 
-    if (confirmBtn) {
-        confirmBtn.addEventListener('click', () => deleteForm.submit());
+    if (confirmBtn && confirmBtn.dataset.deleteHandlerBound !== 'true') {
+        confirmBtn.dataset.deleteHandlerBound = 'true';
+
+        confirmBtn.addEventListener('click', function () {
+            deleteForm.submit();
+        });
     }
 };
+
 
 /**
  * Capitalize first letter (used for modal/form IDs)

@@ -87,7 +87,7 @@
 
         {{-- Page Heading --}}
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3 class="mb-0">صفحة العمومى</h3>
+            <h3 class="mb-0">العمومى</h3>
         </div>
 
         <x-alerts.session-status />
@@ -107,7 +107,7 @@
                                 اختر المناطق
                             </label>
 
-                            <x-places-dropdown :places="$places" :selected-place-keys="$selectedPlaceKeys" checkbox-name="places[]"
+                            <x-places-dropdown :places="$places" :selected-place-keys="[]" checkbox-name="places[]"
                                 checkbox-class="place-checkbox"
                                 button-class="btn btn-outline-secondary dropdown-toggle w-100 text-end d-flex justify-content-between align-items-center"
                                 :empty-means-all="false" />
@@ -157,6 +157,12 @@
 
             </div>
         </div>
+
+        {{-- Selected Date Heading --}}
+        <h2 id="paymentsDateHeading" class="text-center text-secondary fw-bold mb-4">
+            يوم: {{ $displayDate->copy()->locale('ar')->translatedFormat('l') }}
+            {{ transform_numbers($displayDate->format('d-m-Y')) }}
+        </h2>
 
         {{-- Tables --}}
         <div id="paymentsTables">
@@ -226,11 +232,11 @@
 
                     <div class="card-body text-center">
 
-                        <h5 class="text-warning fw-bold mb-3">
+                        <h5 class="text-warning-emphasis fw-bold mb-3">
                             إجمالى الخصومات
                         </h5>
 
-                        <h3 id="totalDailyDiscounts" class="text-warning fw-bolder mb-0">
+                        <h3 id="totalDailyDiscounts" class="text-warning-emphasis fw-bolder mb-0">
                             0
                         </h3>
 
@@ -278,6 +284,9 @@
             const button = document.getElementById('applyFiltersButton');
             const nameInput = document.getElementById('searchCustomer');
 
+            const dateInput = document.getElementById('date');
+            const dateHeading = document.getElementById('paymentsDateHeading');
+
             const dropdownLabel = document.getElementById('placesDropdownLabel');
 
             const placeCheckboxes = document.querySelectorAll('.place-checkbox');
@@ -293,7 +302,77 @@
 
 
             // ==========================================
-            // 1. PLACES CHECKLIST + SELECTED NAMES
+            // 1. UPDATE SELECTED DATE HEADING
+            // ==========================================
+
+            function updateDateHeading() {
+
+                let selectedDate = dateInput._flatpickr?.selectedDates?.[0];
+
+                // Fallback if Flatpickr is not available
+                if (!selectedDate) {
+
+                    const dateValue = dateInput.value.trim();
+
+                    let match;
+
+                    // Y-m-d
+                    match = dateValue.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+
+                    if (match) {
+
+                        selectedDate = new Date(
+                            Number(match[1]),
+                            Number(match[2]) - 1,
+                            Number(match[3])
+                        );
+
+                    } else {
+
+                        // d/m/Y or d-m-Y
+                        match = dateValue.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+
+                        if (match) {
+
+                            selectedDate = new Date(
+                                Number(match[3]),
+                                Number(match[2]) - 1,
+                                Number(match[1])
+                            );
+
+                        }
+
+                    }
+
+                }
+
+                if (!selectedDate || isNaN(selectedDate.getTime())) {
+                    return;
+                }
+
+                const weekday = new Intl.DateTimeFormat('ar-EG', {
+                    weekday: 'long'
+                }).format(selectedDate);
+
+                const day = String(selectedDate.getDate()).padStart(2, '0');
+                const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+                const year = selectedDate.getFullYear();
+
+                const westernDigits = '0123456789';
+                const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+
+                const formattedDate = `${day}-${month}-${year}`.replace(
+                    /[0-9]/g,
+                    digit => arabicDigits[westernDigits.indexOf(digit)]
+                );
+
+                dateHeading.textContent = `يوم: ${weekday} ${formattedDate}`;
+
+            }
+
+
+            // ==========================================
+            // 2. PLACES CHECKLIST + SELECTED NAMES
             // ==========================================
 
             function updatePlacesLabel() {
@@ -367,7 +446,7 @@
 
 
             // ==========================================
-            // 2. NORMALIZE CUSTOMER NAME
+            // 3. NORMALIZE CUSTOMER NAME
             // ==========================================
 
             function normalize(text) {
@@ -380,7 +459,7 @@
 
 
             // ==========================================
-            // 3. PARSE NUMBERS
+            // 4. PARSE NUMBERS
             // Supports Arabic, Persian and English digits
             // ==========================================
 
@@ -412,7 +491,7 @@
 
 
             // ==========================================
-            // 4. FILTER CUSTOMERS + CALCULATE TOTALS
+            // 5. FILTER CUSTOMERS + CALCULATE TOTALS
             // ==========================================
 
             function applyCustomerFilterAndTotals() {
@@ -423,6 +502,9 @@
                 let totalPayments = 0;
                 let totalDiscounts = 0;
                 let totalRemaining = 0;
+
+                // Global index across all place groups
+                let currentIndex = 0;
 
                 const groupCards = container.querySelectorAll('[data-place-group]');
 
@@ -446,31 +528,39 @@
                         row.style.display = matchesName ? '' : 'none';
 
                         if (matchesName) {
+
                             visibleCustomers++;
+
+                            currentIndex++;
+
+                            // Update customer index using Arabic digits
+                            row.querySelector('td').textContent =
+                                currentIndex.toLocaleString('ar-EG');
+
                         }
 
                         // Calculate totals from ALL rows.
                         // Customer name search does NOT affect totals.
                         const cells = row.querySelectorAll('td');
 
-                        // Column 1: حساب الزبون (before collection)
+                        // Column 2: حساب الزبون (before collection)
                         totalBeforeCollection += parseAmount(
-                            cells[0]?.innerText
+                            cells[1]?.innerText
                         );
 
-                        // Column 4: التحصيل
+                        // Column 5: التحصيل
                         totalPayments += parseAmount(
-                            cells[3]?.innerText
-                        );
-
-                        // Column 5: الخصم
-                        totalDiscounts += parseAmount(
                             cells[4]?.innerText
                         );
 
-                        // Column 5: ما تبقى بعد التحصيل
-                        totalRemaining += parseAmount(
+                        // Column 6: الخصم
+                        totalDiscounts += parseAmount(
                             cells[5]?.innerText
+                        );
+
+                        // Column 7: ما تبقى بعد التحصيل
+                        totalRemaining += parseAmount(
+                            cells[6]?.innerText
                         );
 
                     });
@@ -485,7 +575,7 @@
 
 
                 // ==========================================
-                // 5. UPDATE TOTALS
+                // 6. UPDATE TOTALS
                 // ==========================================
 
                 const formatter = new Intl.NumberFormat('ar-EG', {
@@ -508,7 +598,7 @@
 
 
             // ==========================================
-            // 6. LIVE CUSTOMER SEARCH
+            // 7. LIVE CUSTOMER SEARCH
             // ==========================================
 
             nameInput.addEventListener('input', function() {
@@ -519,7 +609,7 @@
 
 
             // ==========================================
-            // 7. AJAX FILTERS (DATE + PLACES)
+            // 8. AJAX FILTERS (DATE + PLACES)
             // ==========================================
 
             form.addEventListener('submit', async function(event) {
@@ -560,6 +650,9 @@
                         `${form.action}?${params.toString()}`
                     );
 
+                    // Update the date heading after successful response
+                    updateDateHeading();
+
                     // Reapply customer search and recalculate all totals
                     applyCustomerFilterAndTotals();
 
@@ -581,7 +674,7 @@
 
 
             // ==========================================
-            // 8. INITIAL LOAD
+            // 9. INITIAL LOAD
             // ==========================================
 
             applyCustomerFilterAndTotals();

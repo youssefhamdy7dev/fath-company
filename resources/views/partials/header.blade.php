@@ -67,6 +67,7 @@
                 <x-nav-item>
                     <x-nav-link href="{{ route('strawberry') }}" :active="request()->routeIs(
                         'strawberry',
+                        'strawberry-customers',
                         'strawberry-trucks.*',
                         'strawberry-customer-purchases.*',
                         'strawberry-customer-payments.*',

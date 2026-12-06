@@ -11,18 +11,19 @@
 
             <div class="card-body">
 
-
                 <div class="table-responsive">
 
                     <table class="table table-danger table-bordered table-hover text-center align-middle mb-0">
 
                         <thead class="table-secondary">
                             <tr>
+                                <th>#</th>
                                 <th>حساب الزبون</th>
                                 <th>اسم الزبون</th>
-                                <th>المنطقة</th>
+                                {{-- <th>المنطقة</th> --}}
+                                <th class="fw-bold">عدد البرانيك</th>
                                 <th class="text-success fw-bold">التحصيل</th>
-                                <th class="text-warning fw-bold">الخصم</th>
+                                <th class="text-warning-emphasis fw-bold">الخصم</th>
                                 <th class="text-danger fw-bold">ما تبقى بعد التحصيل</th>
                             </tr>
                         </thead>
@@ -40,7 +41,7 @@
                                     @endphp
 
                                     <tr class="table-primary">
-                                        <td colspan="6" class="fw-bold text-center">
+                                        <td colspan="7" class="fw-bold text-center">
                                             {{ $currentLocation ?: 'بدون منطقة' }}
                                         </td>
                                     </tr>
@@ -57,9 +58,15 @@
                                     $discountAmount = (int) ($payment->discount ?? 0);
 
                                     $remaining = $balanceBefore - $paymentAmount - $discountAmount;
+
+                                    // Total Strawberry boxes purchased by this customer on the selected date.
+                                    $purchasedBoxes = (int) $boxesByCustomer->get($customer->id, 0);
                                 @endphp
 
                                 <tr data-customer-row data-customer-name="{{ $customer->name }}">
+
+                                    {{-- Customer Index --}}
+                                    <td></td>
 
                                     <td>
                                         {{ transform_numeric_value($balanceBefore) }}
@@ -72,8 +79,16 @@
                                         </a>
                                     </td>
 
-                                    <td>
+                                    {{-- <td>
                                         {{ $customer->location }}
+                                    </td> --}}
+
+                                    <td class="{{ $purchasedBoxes > 0 ? 'fw-bold' : 'text-secondary' }}">
+                                        @if ($purchasedBoxes > 0)
+                                            {{ transform_numeric_value($purchasedBoxes) }}
+                                        @else
+                                            -
+                                        @endif
                                     </td>
 
                                     <td class="text-success fw-bold">
@@ -84,8 +99,7 @@
                                         @endif
                                     </td>
 
-                                    {{-- Discount --}}
-                                    <td class="text-warning fw-bold">
+                                    <td class="text-warning-emphasis fw-bold">
                                         @if ($discountAmount > 0)
                                             {{ transform_numeric_value($discountAmount) }}
                                         @else

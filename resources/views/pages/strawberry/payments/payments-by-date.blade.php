@@ -38,7 +38,7 @@
             <div class="d-flex align-items-center gap-2">
                 <label class="form-label mb-0">المناطق:</label>
 
-                <x-places-dropdown :places="$places" :selected-place-keys="array_keys($places)" checkbox-class="strawberry-place-filter-checkbox"
+                <x-places-dropdown :places="$places" :selected-place-keys="[]" checkbox-class="strawberry-place-filter-checkbox"
                     button-class="btn btn-outline-secondary dropdown-toggle w-100" :empty-means-all="true" />
             </div>
         </div>

@@ -10,6 +10,7 @@ use App\Http\Controllers\DriverController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\FruitController;
 use App\Http\Controllers\StrawberryController;
+use App\Http\Controllers\StrawberryCustomerLedgerController;
 use App\Http\Controllers\StrawberryCustomerPaymentController;
 use App\Http\Controllers\StrawberryCustomerPurchaseController;
 use App\Http\Controllers\StrawberryTruckController;
@@ -141,3 +142,13 @@ Route::prefix('strawberry-customer-payments')
         // Strawberry Payments Dashboard
         Route::get('/dashboard', 'paymentsDashboard')->name('dashboard');
     });
+
+// Strawberry Customers
+Route::get('/strawberry-customers', [StrawberryController::class, 'strawberryIndex'])
+    ->name('strawberry-customers');
+
+// Strawberry Customer Purchases and Payments Ledger
+Route::get(
+    'customers/{customer}/strawberry-purchases',
+    [StrawberryCustomerLedgerController::class, 'purchases']
+)->name('customers.strawberry-purchases');
