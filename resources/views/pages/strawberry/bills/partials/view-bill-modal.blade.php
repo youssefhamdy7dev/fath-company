@@ -1,6 +1,6 @@
 <x-modal-form id="viewStrawberryBillModal" title="بيانات فاتورة الفراولة">
 
-    <div class="card card-background mb-4 p-4">
+    <div class="card card-background strawberry-bill-info-card mb-4 p-4">
 
         <div class="row text-center">
 
@@ -52,7 +52,7 @@
                 </div>
             </div>
 
-            <div class="col-md-4">
+            <div class="col-md-4 mb-3">
                 <h6 class="text-muted">عدد البرانيك</h6>
 
                 <div class="fs-5 fw-bold">
@@ -60,7 +60,7 @@
                 </div>
             </div>
 
-            <div class="col-md-4">
+            <div class="col-md-4 mb-3">
                 <h6 class="text-muted">المبلغ</h6>
 
                 <div class="text-success fs-5 fw-bold">
@@ -68,7 +68,7 @@
                 </div>
             </div>
 
-            <div class="col-md-4">
+            <div class="col-md-4 mb-3">
                 <h6 class="text-muted">الملاحظات</h6>
 
                 <div class="fs-5 fw-bold text-secondary">

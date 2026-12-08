@@ -3,7 +3,7 @@
 @section('content')
     <div class="container mt-4">
 
-        <div class="card card-background mb-4 p-4">
+        <div class="card card-background strawberry-bill-info-card mb-4 p-4">
             <div class="text-end">
                 <a href="{{ route('strawberry-bills.edit', $bill) }}" class="btn btn-warning">
                     تعديل <i class="bi bi-pencil-square"></i>

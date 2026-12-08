@@ -3,7 +3,7 @@
 @endphp
 <x-modal-form id="viewBillModal" title="بيانات الفاتورة">
 
-    <div class="card card-background mb-4 p-4">
+    <div class="card card-background normal-bill-info-card mb-4 p-4">
         <div class="row text-center">
             <div class="col-md-4 mb-3">
                 <h6 class="text-muted">تاريخ الفاتورة</h6>

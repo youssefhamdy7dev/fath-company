@@ -124,25 +124,25 @@ Route::prefix('employees')
 |--------------------------------------------------------------------------
 */
 
+Route::get(
+    'customers/reports',
+    [CustomerController::class, 'reports']
+)->name('customers.reports');
+
+// Individual Customer Payments
+Route::get(
+    'customers/{customer}/payments',
+    [CustomerController::class, 'payments']
+)->name('customers.payments');
+
+// Individual Customer Purchases
+Route::get(
+    'customers/{customer}/purchases',
+    [CustomerController::class, 'purchases']
+)->name('customers.purchases');
+
+// Customer CRUD
 Route::resource('customers', CustomerController::class);
-
-Route::prefix('customers')
-    ->name('customers.')
-    ->controller(CustomerController::class)
-    ->group(function () {
-
-        // Customer Reports
-        Route::get('reports', 'reports')
-            ->name('reports');
-
-        // Individual Customer Information
-        Route::get('{customer}/payments', 'payments')
-            ->name('payments');
-
-        Route::get('{customer}/purchases', 'purchases')
-            ->name('purchases');
-    });
-
 
 /*
 |--------------------------------------------------------------------------

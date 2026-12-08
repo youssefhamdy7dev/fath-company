@@ -1,259 +1,487 @@
 /* ==========================================================================
-   📦 Imports
+   Fath Company — app.css
+   Contents
+   01 Imports        07 Forms             13 Date picker (flatpickr)
+   02 Tokens         08 Cards             14 Choices.js
+   03 Base           09 Tables            15 Page-specific
+   04 Navbar         10 Alerts & chips    16 Truck Calculations
+   05 Motion         11 Modals & menus    17 Responsive
+   06 Buttons        12 Tabs & paging     18 Reduced motion & print
    ========================================================================== */
+
+/* 01 · Imports ============================================================= */
 @import "bootstrap/dist/css/bootstrap.rtl.min.css";
 @import "bootstrap-icons/font/bootstrap-icons.css";
 @import "choices.js/public/assets/styles/choices.min.css";
 
-/* Laravel Blade Sources (for Tailwind-style scanning, optional) */
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
-/* 🌍 Global Resets */
+/* 02 · Design tokens ======================================================= */
+/* --bs-primary and the text-* colours are left alone so icon colours stay. */
+:root {
+    --fc-navy: #193e63;
+    --fc-blue: #245b8f;
+    --fc-teal: #28a6a0;
+    --fc-ink: #26374a;
+    --fc-muted: #66778a;
+    --fc-line: #d5e3f0;
+    --fc-field-line: #a9bdd1;
+    --fc-surface: #fbfdff;
+    --fc-tint: #eaf2fa;
+
+    --fc-radius-sm: 0.6rem;
+    --fc-radius: 0.9rem;
+    --fc-radius-lg: 1.2rem;
+
+    --fc-shadow-sm: 0 2px 8px rgba(25, 62, 99, 0.07);
+    --fc-shadow: 0 8px 26px rgba(25, 62, 99, 0.1);
+    --fc-shadow-lg: 0 18px 44px rgba(25, 62, 99, 0.18);
+    --fc-ring: 0 0 0 3px rgba(36, 91, 143, 0.2);
+
+    --fc-gradient: linear-gradient(120deg, #193e63, #245b8f 65%, #287b91);
+    --fc-ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+    --fc-fast: 0.2s ease;
+}
+
+/* 03 · Base ================================================================ */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-/* 🧱 Base Layout */
 html,
 body {
-    height: 100%;
+    min-height: 100%;
     direction: rtl;
     text-align: right;
-    background-color: #eee;
-    color: #212529;
     font-size: large;
-    /* font-family: "Cairo", sans-serif; */
+    color: var(--fc-ink);
+}
+
+html {
+    background-color: #e9f1f8;
 }
 
 body {
     padding-top: var(--navbar-height, 70px);
+    background:
+        radial-gradient(
+            circle at 100% 0,
+            rgba(36, 91, 143, 0.1),
+            transparent 38rem
+        ),
+        radial-gradient(
+            circle at 0 100%,
+            rgba(40, 166, 160, 0.1),
+            transparent 34rem
+        ),
+        #eef4fa;
 }
 
-/* 🏷️ Branding */
+main :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--fc-navy);
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+main h1 {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+}
+
+:is(.card-header, .modal-header) :is(h1, h2, h3, h4, h5, h6) {
+    color: inherit;
+}
+
 .brand {
     font-family: "Reem Kufi Fun", "Cairo", sans-serif;
     font-weight: 600;
 }
 
-/* Permanent fixed navbar */
-nav.site-navbar {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    width: 100% !important;
-    z-index: 2147483647 !important;
+a {
+    transition:
+        color var(--fc-fast),
+        opacity var(--fc-fast);
 }
 
-/* Input & Form Styling */
-/* Hide arrows (Chrome, Safari, Edge, Opera) */
+.customer-link {
+    color: var(--fc-ink);
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.customer-link:hover {
+    color: var(--bs-primary);
+    text-decoration: underline;
+}
+
+:focus-visible {
+    outline: 2px solid var(--fc-blue);
+    outline-offset: 2px;
+}
+
+.section-separator {
+    width: 80%;
+    height: 3px;
+    margin: 0 auto;
+    border-radius: 3px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--fc-blue),
+        var(--fc-teal),
+        transparent
+    );
+}
+
+/* 04 · Navbar ============================================================== */
+nav.site-navbar {
+    position: fixed;
+    inset: 0 0 auto;
+    width: 100%;
+    z-index: 1040; /* below Bootstrap backdrops (1050) and modals (1055) */
+    background: linear-gradient(
+        115deg,
+        #0f2236,
+        #162f4a 70%,
+        #153a49
+    ) !important;
+    border-bottom: 2px solid rgba(40, 166, 160, 0.55);
+}
+
+.site-navbar .navbar-brand {
+    font-size: 1.4rem;
+}
+
+/* Add spacing between navbar items */
+.navbar-nav {
+    column-gap: 0.2rem;
+}
+
+.site-navbar .nav-link {
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--fc-radius-sm);
+    transition:
+        background-color var(--fc-fast),
+        color var(--fc-fast);
+}
+
+/* nav links use .text-secondary (!important) */
+.site-navbar .nav-link.text-secondary {
+    color: #b9c8d8 !important;
+}
+
+.site-navbar .nav-link:hover {
+    color: #fff !important;
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.site-navbar .nav-link.active {
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: inset 0 -2px 0 var(--fc-teal);
+}
+
+.site-navbar .nav-dropdown > .dropdown-menu {
+    background: #142b44;
+    border-radius: var(--fc-radius);
+    box-shadow: var(--fc-shadow-lg);
+    padding-inline: 0.35rem;
+}
+
+/* 05 · Motion ============================================================== */
+/* Kept light for smoothness: one short entrance per page, only opacity and
+   translate, no nested or per-row animations. */
+@keyframes fc-rise {
+    from {
+        opacity: 0;
+        translate: 0 10px;
+    }
+}
+@keyframes fc-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+main > .container > :not(.modal) {
+    animation: fc-rise 0.3s ease-out backwards;
+}
+main .table > tbody {
+    animation: fc-fade 0.45s ease-out 0.1s backwards;
+}
+.animated-alert,
+.dropdown-menu.show {
+    animation: fc-fade 0.18s ease-out backwards;
+}
+
+/* 06 · Buttons ============================================================= */
+.btn {
+    --bs-btn-padding-x: 1.1rem;
+    --bs-btn-padding-y: 0.5rem;
+    --bs-btn-font-size: 0.9rem;
+    --bs-btn-font-weight: 700;
+    --bs-btn-border-radius: var(--fc-radius-sm);
+    box-shadow: 0 2px 5px rgba(25, 62, 99, 0.18);
+    transition:
+        translate var(--fc-fast),
+        background-color var(--fc-fast),
+        color var(--fc-fast),
+        border-color var(--fc-fast);
+}
+
+.btn-sm {
+    --bs-btn-padding-x: 0.65rem;
+    --bs-btn-padding-y: 0.32rem;
+    --bs-btn-font-size: 0.82rem;
+}
+
+.btn:hover:not(:disabled, .disabled) {
+    translate: 0 -2px;
+    box-shadow: 0 7px 15px rgba(25, 62, 99, 0.22);
+}
+
+.btn:active:not(:disabled, .disabled) {
+    translate: 0 0;
+    box-shadow: 0 1px 3px rgba(25, 62, 99, 0.2);
+}
+
+.btn-primary {
+    --bs-btn-bg: #245b8f;
+    --bs-btn-border-color: #245b8f;
+    --bs-btn-hover-bg: #1d4b78;
+    --bs-btn-hover-border-color: #1d4b78;
+    --bs-btn-active-bg: #193e63;
+    --bs-btn-active-border-color: #193e63;
+    --bs-btn-disabled-bg: #245b8f;
+    --bs-btn-disabled-border-color: #245b8f;
+    background-image: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.12),
+        transparent
+    );
+}
+
+.btn-link,
+.btn-link:hover:not(:disabled) {
+    box-shadow: none;
+    translate: 0 0;
+}
+
+[class*="btn-outline-"] {
+    background-color: #fff;
+    box-shadow: none;
+}
+
+/* 07 · Forms =============================================================== */
+.form-div {
+    margin-top: 12px;
+}
+
+.form-label {
+    margin-bottom: 0.4rem;
+    color: #3b4f66;
+    font-weight: 700;
+}
+
+:is(input, textarea, select).form-control,
+.form-select,
+input:is(
+    [type="text"],
+    [type="password"],
+    [type="date"],
+    [type="number"],
+    [type="file"]
+),
+textarea {
+    direction: rtl;
+    text-align: right;
+    min-height: 44px;
+    border: 1px solid var(--fc-field-line);
+    border-radius: var(--fc-radius-sm);
+    background-color: #fff;
+    color: var(--fc-ink);
+    transition:
+        border-color var(--fc-fast),
+        box-shadow var(--fc-fast);
+}
+
+.form-select {
+    padding-inline: 0.75rem 2.25rem;
+}
+
+:is(input, textarea, select).form-control:hover,
+.form-select:hover {
+    border-color: #6f9ac3;
+}
+
+:is(input, textarea, select):focus,
+.form-select:focus {
+    border-color: var(--fc-blue);
+    box-shadow: var(--fc-ring);
+    outline: none;
+}
+
+.form-control:is(input, textarea):is(
+        :disabled,
+        [readonly]:not(.flatpickr-input)
+    ),
+.form-select:disabled {
+    background-color: #e8eef5;
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-color: var(--bs-danger);
+}
+
+.form-control.is-invalid:focus,
+.form-select.is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.2);
+}
+
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
 
-/* Hide arrows (Firefox) */
 input[type="number"] {
+    appearance: textfield;
     -moz-appearance: textfield;
-    direction: rtl;
 }
 
-/* Consistent form direction and border */
-input[type="checkbox"],
-input[type="text"],
-input[type="password"],
-input[type="file"],
-input[type="date"],
-input[type="number"],
-.form-select,
-textarea {
-    direction: rtl;
-    text-align: right;
-    border: 1px solid rgba(33, 37, 41, 0.53);
-}
-
-.customer-link {
-    text-decoration: none;
-    color: black;
-    font-weight: bolder;
-}
-
-.customer-link:hover {
-    text-decoration: underline;
-    color: var(--bs-primary);
-}
-
-/* Small helper class for form spacing */
-.form-div {
-    margin-top: 10px;
-}
-
-/* Card Styling */
-.card-background {
-    background: #f2f8ff !important;
-    border-radius: 0.75rem !important;
-    border: 1px solid rgba(33, 37, 41, 0.16) !important;
-    box-shadow:
-        0 6px 20px rgba(0, 0, 0, 0.33),
-        inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
-    padding: 1rem !important;
-}
-
-/* --------------------------------------------------
-   ✨ Interactive Animations & Hover Effects
-   -------------------------------------------------- */
-
-/* Fade-up animation for alerts & cards */
-p,
-tr,
-table,
-.table,
-.table-responsive,
-.animated-alert,
-.card {
-    animation: fadeUp 0.5s ease-in-out forwards !important;
-}
-
-@keyframes fadeUp {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Subtle hover scale for cards and buttons */
-.btn:hover {
-    transform: scale(1.02);
-    transition: all 0.25s ease-in-out;
-}
-
-/* Smooth fade on hover links */
-a:hover {
-    opacity: 0.85;
-    transition: opacity 0.2s ease-in-out;
-}
-
-/* Elegant shadow for cards and form containers */
-.card {
-    border-radius: 1rem;
-    transition: all 0.3s ease-in-out;
-}
-
-/* Button shadow for 3D view */
-.btn {
-    padding: 10px 20px;
-    font-size: 16px;
-    border-radius: 10px;
-    box-shadow: 0 3px #00000040;
-}
-
-/* Polished input focus style */
-input:focus,
-textarea:focus,
-select:focus {
-    border-color: #0d6efd !important;
-    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
-    transition: box-shadow 0.2s ease-in-out;
-}
-
-/* Fade-in main content on page load */
-main {
-    animation: fadeIn 0.6s ease-in-out;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
-.tabs-container {
-    margin-top: 1.5rem;
-    display: flex;
-    justify-content: center;
-}
-
-/* Tabs */
-.tabs {
-    display: flex;
-    background: #d4d4d4;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-}
-
-.tab {
-    padding: 10px 30px;
+.form-check-input {
+    border-color: #7f9ab5;
     cursor: pointer;
-    transition: all 0.3s;
-    font-weight: 600;
-    text-align: center;
-    color: #555;
 }
 
-.tab.active {
-    background: #007bff;
-    /* Highlight color */
-    color: white;
+.form-check-input:checked {
+    background-color: var(--fc-blue);
+    border-color: var(--fc-blue);
+}
+
+.input-group-text {
+    border-color: var(--fc-field-line);
+    background: var(--fc-tint);
+    color: var(--fc-blue);
+}
+
+.input-group > :not(:first-child) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+.input-group > :not(:last-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+
+/* Blade uses .form-control on whole <form> elements: treat those as panels */
+form.form-control {
+    padding: 1.75rem;
+    border: 1px solid var(--fc-line);
+    border-top: 4px solid var(--fc-blue);
+    border-radius: var(--fc-radius-lg);
+    background: linear-gradient(160deg, #fff, #f2f8ff);
+    box-shadow: var(--fc-shadow);
+}
+
+/* 08 · Cards =============================================================== */
+.card {
+    --bs-card-border-color: var(--fc-line);
+    --bs-card-border-radius: var(--fc-radius-lg);
+    --bs-card-inner-border-radius: calc(var(--fc-radius-lg) - 1px);
+    background: linear-gradient(165deg, #fff, #f6faff);
+    box-shadow: var(--fc-shadow);
+}
+
+.card .card {
+    --bs-card-border-radius: var(--fc-radius);
+    box-shadow: var(--fc-shadow-sm);
+}
+
+.card.card-background {
+    padding: 1.25rem 1.5rem; /* inner space; p-* utilities still win */
+    background: linear-gradient(160deg, #f8fbff, #eaf3fd);
+    border-color: #c4d9ee;
+}
+
+.card-header {
+    padding: 0.85rem 1.1rem;
     font-weight: 700;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
-.tab:hover:not(.active) {
-    background: #e0e0e0;
+.fruit-block {
+    border-inline-start: 4px solid var(--fc-teal);
 }
 
-.section-separator {
-    width: 80%;
-    height: 2px;
-    margin: 0 auto;
-    background: #212529;
-    border-radius: 5px;
+.bill-client-group,
+.strawberry-bill-client-group {
+    background: var(--fc-surface);
+    border-color: var(--fc-line) !important;
+    border-radius: var(--fc-radius) !important;
+    box-shadow: var(--fc-shadow-sm);
 }
 
-/* Chips */
-.chip {
-    display: inline-block;
-    padding: 3px 10px;
-    font-size: 0.9rem;
-    border-radius: 20px;
-    border: 2px solid;
-    font-weight: 500;
-    background: transparent;
-    cursor: default;
+.list-group {
+    --bs-list-group-border-color: var(--fc-line);
+    --bs-list-group-border-radius: var(--fc-radius-sm);
 }
 
-.chip-lime {
-    color: #00ff00;
-    border-color: #00ff00;
+.img-thumbnail {
+    border-color: var(--fc-line);
+    border-radius: var(--fc-radius);
+    box-shadow: var(--fc-shadow-sm);
 }
 
-.chip-danger {
-    color: var(--bs-danger);
-    border-color: var(--bs-danger);
+/* 09 · Tables ============================================================== */
+/* Contextual classes keep their hue; zebra and hover are translucent layers. */
+.table {
+    --bs-table-border-color: rgba(36, 91, 143, 0.17);
+    margin-bottom: 1rem;
+    box-shadow: var(--fc-shadow-sm);
 }
 
-.chip-primary {
-    color: var(--bs-primary);
-    border-color: var(--bs-primary);
+.table > :not(caption) > * > * {
+    padding: 0.7rem 0.75rem;
 }
 
-.chip-warning {
-    color: var(--bs-warning);
-    border-color: var(--bs-warning);
+.table > thead > tr > * {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.table-responsive {
+    border-radius: var(--fc-radius-sm);
+}
+
+.table-responsive > .table {
+    margin-bottom: 0;
+}
+
+.table-dark {
+    --bs-table-bg: #1d466f;
+    --bs-table-border-color: #3b638b;
+}
+
+.table-secondary {
+    --bs-table-bg: #eef3f9;
+    --bs-table-border-color: #cbd9e8;
+}
+
+.table-light {
+    --bs-table-bg: #fbfdff;
+    --bs-table-border-color: #d5e3f0;
+}
+
+.table > tbody > tr:nth-child(even):not([class*="table-"]) > * {
+    --bs-table-bg-type: rgba(36, 91, 143, 0.055);
+}
+
+.table-hover > tbody > tr:not(.table-dark):hover > * {
+    --bs-table-bg-state: rgba(36, 112, 190, 0.14);
 }
 
 tr,
@@ -261,168 +489,527 @@ th {
     cursor: default;
 }
 
+/* 10 · Alerts, badges, chips =============================================== */
+.alert {
+    border-radius: var(--fc-radius);
+    border-inline-start-width: 5px;
+    box-shadow: var(--fc-shadow-sm);
+}
+
+.badge {
+    padding: 0.4em 0.75em;
+    border-radius: 2rem;
+}
+
+.chip {
+    display: inline-block;
+    padding: 2px 12px;
+    border: 1.5px solid;
+    border-radius: 2rem;
+    background: rgba(255, 255, 255, 0.75);
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: default;
+}
+
+/* ==========================================
+   STATUS CHIPS — DARK DASHBOARD THEME
+========================================== */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid transparent;
+    border-radius: 50rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease;
+}
+
+/* Paid / completed */
+.chip-lime {
+    color: #00ff00;
+    border-color: #00b84a;
+    background: #10301f;
+}
+
+/* Not paid */
+.chip-danger {
+    color: #ff8997;
+    border-color: #c74458;
+    background: #3b202a;
+}
+
+/* Fully completed */
+.chip-primary {
+    color: #8dbbff;
+    border-color: #397bc4;
+    background: #192f4b;
+}
+
+/* Still distributing */
+.chip-warning {
+    color: #ffda75;
+    border-color: #c99a28;
+    background: #3d321b;
+}
+
+/* Remaining boxes */
+.chip.text-secondary,
+.chip-remaining {
+    color: #a9d9e9 !important;
+    border-color: #4198b2 !important;
+    background: #173d50 !important;
+}
+
+/* Distributed boxes */
+.chip.text-info,
+.chip-distributed {
+    color: #75e5e8 !important;
+    border-color: #24aeb5 !important;
+    background: #123f4b !important;
+}
+
+/* Excess boxes */
+.chip.text-success {
+    color: #69e6a0 !important;
+    border-color: #24985e !important;
+    background: #153b2c !important;
+}
+
+/* Consistent hover */
+.chip:hover {
+    filter: brightness(1.25);
+}
+
+/* 11 · Modals & dropdowns ================================================== */
+.modal-content {
+    --bs-modal-border-radius: var(--fc-radius-lg);
+    --bs-modal-inner-border-radius: calc(var(--fc-radius-lg) - 1px);
+    border-color: var(--fc-line);
+    box-shadow: var(--fc-shadow-lg);
+}
+
+.modal-header {
+    background-color: var(--fc-tint);
+    border-bottom-color: var(--fc-line);
+}
+
+.modal-header.bg-primary,
+.card-header.bg-primary {
+    background: var(--fc-gradient) !important;
+}
+
+.modal-footer {
+    gap: 0.35rem;
+    border-top-color: var(--fc-line);
+}
+
+.modal-backdrop {
+    --bs-backdrop-bg: #0f2236;
+}
+
+.dropdown-menu {
+    --bs-dropdown-border-color: var(--fc-line);
+    --bs-dropdown-border-radius: var(--fc-radius);
+    box-shadow: var(--fc-shadow-lg);
+}
+
+.dropdown-item {
+    border-radius: 0.4rem;
+    transition: background-color var(--fc-fast);
+}
+
+/* 12 · Tabs & pagination =================================================== */
+.tabs-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.5rem;
+}
+
+.tabs {
+    display: flex;
+    gap: 0.3rem;
+    padding: 0.3rem;
+    border: 1px solid var(--fc-line);
+    border-radius: 2rem;
+    background: #dce9f5;
+}
+
+.tab {
+    padding: 8px 30px;
+    border-radius: 2rem;
+    color: var(--fc-muted);
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition:
+        background-color var(--fc-fast),
+        color var(--fc-fast),
+        box-shadow var(--fc-fast);
+}
+
+.tab:hover:not(.active) {
+    background: #fff;
+    color: var(--fc-navy);
+}
+
+.tab.active {
+    background: var(--fc-gradient);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(25, 62, 99, 0.3);
+}
+
 .pagination {
-    direction: rtl !important;
+    direction: rtl;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3rem;
+    margin-top: 0.75rem;
 }
 
 .pagination .page-link {
-    padding: 6px 12px;
-    border-radius: 4px;
+    min-width: 2.4rem;
+    border: 1px solid var(--fc-line);
+    border-radius: var(--fc-radius-sm) !important;
+    color: var(--fc-blue);
+    text-align: center;
+}
+
+.pagination .page-link:hover {
+    background: var(--fc-tint);
 }
 
 .pagination .page-item.active .page-link {
-    background-color: #0d6efd;
-    border-color: #0d6efd;
+    background: var(--fc-blue);
+    border-color: var(--fc-blue);
     color: #fff;
 }
 
-/* --------------------------------------------------
-   🔧 Choices.js RTL + Bootstrap 5 Styling Fixes
-   -------------------------------------------------- */
+.pagination .page-item.disabled .page-link {
+    color: #96a5b5;
+}
 
-/* Make container match Bootstrap .form-select */
+/* 13 · Date picker (flatpickr CSS is imported from app.js) ================= */
+div.flatpickr-calendar {
+    border-radius: var(--fc-radius);
+    box-shadow: var(--fc-shadow-lg);
+}
+
+div.flatpickr-calendar .flatpickr-day:is(.selected, .selected:hover) {
+    background: var(--fc-blue);
+    border-color: var(--fc-blue);
+    color: #fff;
+}
+
+div.flatpickr-calendar .flatpickr-day.today:not(.selected) {
+    border-color: var(--fc-teal);
+}
+
+/* 14 · Choices.js (RTL) ==================================================== */
 .choices__inner {
-    font-size: large;
-    min-height: calc(1.5em + 0.75rem + 2px) !important;
-    padding: 0.375rem 0.75rem !important;
-    border-radius: 0.375rem !important;
-    border: 1px solid rgba(33, 37, 41, 0.53) !important;
+    min-height: 44px !important;
+    padding: 0.4rem 0.75rem 0.4rem 2rem !important;
+    border: 1px solid var(--fc-field-line) !important;
+    border-radius: var(--fc-radius-sm) !important;
     background-color: #fff !important;
-    text-align: right !important;
-    direction: rtl !important;
+    font-size: large;
+    text-align: right;
+    direction: rtl;
 }
 
-/* Fix dropdown alignment */
-.choices__list--dropdown {
-    direction: rtl !important;
-    text-align: right !important;
-}
-
-/* Make search field RTL */
-.choices__list--dropdown .choices__item.choices__item--selectable {
-    direction: rtl !important;
-    text-align: right !important;
-}
-
-/* Remove ugly blue outline */
-.choices__inner:focus,
 .is-focused .choices__inner,
 .is-open .choices__inner {
-    border-color: #0d6efd !important;
-    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25) !important;
+    border-color: var(--fc-blue) !important;
+    box-shadow: var(--fc-ring);
 }
 
-/* Remove Choices default underline border */
-.choices[data-type*="select-one"] .choices__inner {
-    padding-bottom: 0.375rem !important;
+.choices__inner .choices__item--selectable {
+    white-space: nowrap;
 }
 
-/* Make dropdown look like Bootstrap */
-.choices__list--dropdown {
-    border: 1px solid rgba(33, 37, 41, 0.25) !important;
-    border-radius: 0.375rem !important;
-    margin-top: 2px !important;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+.choices__list--dropdown,
+.choices__list[aria-expanded] {
+    z-index: 20;
+    margin-top: 3px;
+    border: 1px solid var(--fc-line) !important;
+    border-radius: var(--fc-radius-sm) !important;
+    box-shadow: var(--fc-shadow);
+    text-align: right;
+    direction: rtl;
 }
 
-/* Dropdown items — Bootstrap-like hover */
 .choices__list--dropdown .choices__item--selectable {
     padding: 8px 12px !important;
+    text-align: right;
 }
 
-.choices__list--dropdown .choices__item--selectable:hover {
-    background-color: #f0f0f0 !important;
+.choices__list--dropdown
+    .choices__item--selectable:is(:hover, .is-highlighted) {
+    background-color: var(--fc-tint) !important;
 }
 
-/* Chevron icon position fix for RTL */
 .choices[data-type*="select-one"]::after {
-    left: 0.75rem !important;
     right: auto !important;
+    left: 0.75rem !important;
 }
 
-/* Move arrow to left (RTL) */
-.choices[data-type*="select-one"] .choices__inner {
-    padding-left: 2rem !important;
+/* 15 · Page-specific ======================================================= */
+/* Home & strawberry dashboards: gradient tiles in each button's colour */
+.row:has(> .card-background) {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 1rem !important;
+    margin: 0;
 }
 
-/* Ensure selected item text doesn't overflow oddly */
-.choices__inner .choices__item--selectable {
-    white-space: nowrap !important;
+.row > .card-background[class*="col-"] {
+    grid-column: span 2; /* 4 cards per row */
+    width: auto;
+    margin: 0;
+    padding: 0;
 }
 
-/* ==========================================================================
-   Truck Calculations Page
-   ========================================================================== */
+.card-background > .card {
+    --from: #1e3a8a;
+    --to: #2563eb;
+    position: relative;
+    overflow: hidden;
+    min-height: 15rem;
+    text-align: right !important;
+    background: linear-gradient(150deg, var(--to), var(--from)) !important;
+    border-radius: 1.4rem;
+    box-shadow: 0 10px 22px rgba(25, 62, 99, 0.2) !important;
+    transition: translate 0.2s ease-out;
+    animation: fc-rise 0.35s ease-out backwards;
+}
 
-/* --------------------------------------------------------------------------
-   Base
-   -------------------------------------------------------------------------- */
+.card-background > .card:has(.btn-dark) {
+    --from: #0f172a;
+    --to: #3b4a63;
+}
+.card-background > .card:has(.btn-danger) {
+    --from: #881337;
+    --to: #be123c;
+}
+.card-background > .card:has(.btn-success) {
+    --from: #064e3b;
+    --to: #047857;
+}
+.card-background > .card:has(.btn-warning) {
+    --from: #78350f;
+    --to: #b45309;
+}
+.card-background > .card:has(.btn-secondary) {
+    --from: #334155;
+    --to: #5b6b82;
+}
+.card-background > .card:has(.btn-info) {
+    --from: #164e63;
+    --to: #0e7490;
+}
 
+/* soft corner rings */
+.card-background > .card::before {
+    content: "";
+    position: absolute;
+    width: 11rem;
+    height: 11rem;
+    top: -4.5rem;
+    left: -4.5rem;
+    border: 1.6rem solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+}
+
+/* white plate keeps the original icon colours clear */
+.card-background > .card > div:first-child {
+    display: grid;
+    place-items: center;
+    align-self: flex-start;
+    width: 4.6rem;
+    height: 4.6rem;
+    border-radius: 1.2rem;
+    background: #fff;
+}
+
+.card-background > .card h5 {
+    color: #fff;
+    font-size: 1.3rem;
+}
+
+.card-background > .card p {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.card-background > .card > a.btn {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: rgba(255, 255, 255, 0.14);
+    --bs-btn-border-color: rgba(255, 255, 255, 0.35);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: rgba(255, 255, 255, 0.14);
+    --bs-btn-hover-border-color: rgba(255, 255, 255, 0.35);
+    margin-top: auto;
+    box-shadow: none;
+}
+
+.card-background > .card:is(:hover, :focus-within) {
+    translate: 0 -5px;
+}
+
+.card-background > .card:is(:hover, :focus-within) > a.btn {
+    background: #fff;
+    color: var(--from);
+}
+
+/* the link covers the whole card; translate: none keeps it that way */
+.card-background > .card > a.btn:is(:hover, :active):not(.disabled) {
+    translate: none;
+    box-shadow: none;
+}
+
+.card-background > .card > a.btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+@media (min-width: 992px) {
+    .row > .card-background[class*="col-"]:last-child:nth-child(4n + 1) {
+        grid-column: 4 / span 2;
+    }
+    .row > .card-background[class*="col-"]:nth-last-child(2):nth-child(4n + 1) {
+        grid-column: 3 / span 2;
+    }
+    .row > .card-background[class*="col-"]:nth-last-child(3):nth-child(4n + 1) {
+        grid-column: 2 / span 2;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .row:has(> .card-background) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 420px) {
+    .row:has(> .card-background) {
+        grid-template-columns: 1fr;
+    }
+    .row > .card-background[class*="col-"] {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Truck page: information tiles */
+.card-background .row.fs-6 > .mb-3 {
+    padding-block: 0.55rem;
+    border-inline: 6px solid transparent;
+    border-radius: 1.1rem;
+    background: #fff padding-box;
+    box-shadow: inset 0 0 0 1px var(--fc-line);
+}
+
+/* Truck main info card: the design's blue, rose for strawberry */
+.card.card-background:has(> .row.fs-6) {
+    background: linear-gradient(135deg, #c4ddf4, #aaccea);
+    border-color: #7fa9d0;
+}
+
+.card.card-background:has(> .fs-3 > .bg-danger) {
+    background: linear-gradient(135deg, #f7ccd5, #efb0be);
+    border-color: #d9889b;
+}
+
+/* Payments dashboard: keep the filter card above totals but below navbar.
+   Doubled selector beats the page's own <style> block. */
+.card.payments-filters-card {
+    z-index: 20;
+}
+
+.card.daily-total-card {
+    border-radius: var(--fc-radius);
+    border-top-width: 5px;
+}
+
+.places-dropdown-menu .form-check,
+.bill-filter-options .form-check,
+.strawberry-bill-filter-options .form-check {
+    border-radius: 0.4rem;
+}
+
+/* 16 · Truck Calculations ================================================== */
 .truck-calculations-page {
-    --calc-primary: #245b8f;
-    --calc-primary-dark: #193e63;
-    --calc-accent: #28a6a0;
-    --calc-text: #26374a;
-    --calc-muted: #78889a;
-    --calc-border: #dce7f2;
-
     padding: 1.25rem;
-    border-radius: 1.25rem;
-    color: var(--calc-text);
+    border-radius: var(--fc-radius-lg);
+    background: linear-gradient(145deg, #eaf2fa, #f3f7fc 55%, #e9f2f8);
     font-size: 1.125rem;
-    background: linear-gradient(145deg, #eaf2fa 0%, #f3f7fc 55%, #e9f2f8 100%);
 }
 
-/* --------------------------------------------------------------------------
-   Hero
-   -------------------------------------------------------------------------- */
-
-.truck-calculations-page .calculation-hero {
+.truck-calculations-page .calculation-hero,
+.truck-calculations-page .calculation-hero-content,
+.truck-calculations-page .calculation-section-heading,
+.truck-calculations-page .calculation-footer {
     display: flex;
     align-items: center;
+    gap: 1.25rem;
+}
+
+.truck-calculations-page .calculation-hero,
+.truck-calculations-page .calculation-section-heading,
+.truck-calculations-page .calculation-footer {
     justify-content: space-between;
-    gap: 1.5rem;
-    overflow: hidden;
+}
+
+.truck-calculations-page .calculation-hero {
     padding: 1.75rem 2rem;
-    border-radius: 1.25rem;
-    color: #fff;
+    border-radius: var(--fc-radius-lg);
     background:
         radial-gradient(
             circle at 5% 100%,
             rgba(40, 166, 160, 0.32),
             transparent 35%
         ),
-        linear-gradient(120deg, #193e63, #245b8f 65%, #287b91);
-    box-shadow: 0 12px 30px rgba(25, 62, 99, 0.16);
+        var(--fc-gradient);
+    box-shadow: var(--fc-shadow);
+    color: #fff;
 }
 
-.truck-calculations-page .calculation-hero-content {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-}
-
-.truck-calculations-page .calculation-hero-icon {
+.truck-calculations-page .calculation-hero-icon,
+.truck-calculations-page .calculation-summary-icon {
     display: grid;
     place-items: center;
     flex-shrink: 0;
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: var(--fc-radius);
+    font-size: 1.4rem;
+}
+
+.truck-calculations-page .calculation-hero-icon {
     width: 4rem;
     height: 4rem;
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 1rem;
     background: rgba(255, 255, 255, 0.13);
     font-size: 1.8rem;
 }
 
 .truck-calculations-page .calculation-hero-title {
     margin: 0 0 0.45rem;
-    font-size: calc(1.65rem + 2px);
+    color: #fff;
+    font-size: 1.75rem;
     font-weight: 800;
 }
 
 .truck-calculations-page .calculation-hero-description {
-    color: rgba(255, 255, 255, 0.78);
-    font-size: calc(0.95rem + 2px);
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 1.05rem;
 }
 
 .truck-calculations-page .calculation-readonly-badge {
@@ -434,24 +1021,20 @@ th {
     border: 1px solid rgba(255, 255, 255, 0.23);
     border-radius: 2rem;
     background: rgba(255, 255, 255, 0.12);
-    color: #fff;
-    font-size: calc(0.85rem + 2px);
+    font-size: 0.97rem;
     font-weight: 700;
 }
 
-/* --------------------------------------------------------------------------
-   Panels
-   -------------------------------------------------------------------------- */
-
 .truck-calculations-page .calculation-panel {
     padding: 1.5rem;
-    border: 1px solid var(--calc-border);
-    border-radius: 1.1rem;
-    background: #fafdff;
-    box-shadow: 0 6px 22px rgba(31, 70, 110, 0.07);
+    border: 1px solid var(--fc-line);
+    border-radius: var(--fc-radius-lg);
+    box-shadow: var(--fc-shadow-sm);
 }
 
 .truck-calculations-page .calculation-filters-panel {
+    position: relative;
+    z-index: 5; /* fruit menu stays above the next section */
     border-color: #a9cfee;
     background: #dceeff;
 }
@@ -462,75 +1045,22 @@ th {
 }
 
 .truck-calculations-page .calculation-section-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
 }
 
 .truck-calculations-page .calculation-section-heading h5 {
     margin: 0 0 0.35rem;
-    color: var(--calc-text);
-    font-size: calc(1.1rem + 2px);
     font-weight: 800;
 }
 
 .truck-calculations-page .calculation-section-heading p {
-    margin: 0;
-    color: var(--calc-muted);
-    font-size: calc(0.88rem + 2px);
+    color: var(--fc-muted);
+    font-size: 0.99rem;
 }
 
 .truck-calculations-page .calculation-section-heading > i {
-    color: var(--calc-primary);
+    color: var(--fc-blue);
     font-size: 1.45rem;
-}
-
-/* --------------------------------------------------------------------------
-   Filters
-   -------------------------------------------------------------------------- */
-
-.truck-calculations-page .form-label {
-    margin-bottom: 0.55rem;
-    color: #42546a;
-    font-size: calc(0.9rem + 2px);
-    font-weight: 700;
-}
-
-.truck-calculations-page .calculation-fruit-trigger,
-.truck-calculations-page input.form-control {
-    min-height: 46px;
-    border: 1px solid #aebfd1;
-    border-radius: 0.7rem;
-    background-color: #fdfefe;
-    color: var(--calc-text);
-    font-size: calc(0.92rem + 2px);
-    box-shadow: 0 1px 3px rgba(36, 91, 143, 0.06);
-    transition:
-        border-color 0.25s ease,
-        box-shadow 0.25s ease,
-        background-color 0.25s ease;
-}
-
-.truck-calculations-page .calculation-fruit-trigger:hover,
-.truck-calculations-page input.form-control:hover {
-    border-color: #7fa6ca;
-    background-color: #fff;
-}
-
-.truck-calculations-page .calculation-fruit-trigger:focus,
-.truck-calculations-page input.form-control:focus {
-    border-color: #6b9dcc;
-    background-color: #fff;
-    box-shadow: 0 0 0 3px rgba(36, 91, 143, 0.15);
-    outline: none;
-}
-
-.truck-calculations-page .calculation-fruit-trigger:focus,
-.truck-calculations-page input.form-control:focus {
-    border-color: var(--calc-primary);
-    box-shadow: 0 0 0 3px rgba(36, 91, 143, 0.11);
 }
 
 .truck-calculations-page .calculation-fruit-trigger {
@@ -538,16 +1068,12 @@ th {
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    text-align: right;
 }
 
 .truck-calculations-page .calculation-fruit-menu {
-    z-index: 1060;
+    z-index: 1030;
     max-height: 380px;
     overflow: hidden;
-    border: 1px solid var(--calc-border);
-    border-radius: 0.8rem;
-    box-shadow: 0 12px 30px rgba(31, 53, 77, 0.13);
 }
 
 .truck-calculations-page .calculation-fruit-list {
@@ -567,18 +1093,16 @@ th {
     padding: 0.55rem 0.65rem;
     border-radius: 0.5rem;
     cursor: pointer;
-    font-size: calc(0.88rem + 2px);
-    transition: background-color 0.15s ease;
 }
 
 .truck-calculations-page .calculation-fruit-option:hover {
-    background: #f1f6fb;
+    background: var(--fc-tint);
 }
 
 .truck-calculations-page .calculation-fruit-option input {
     flex-shrink: 0;
     margin: 0;
-    accent-color: var(--calc-primary);
+    accent-color: var(--fc-blue);
 }
 
 .truck-calculations-page .calculation-fruit-option span {
@@ -589,23 +1113,20 @@ th {
 
 .truck-calculations-page .calculation-search-button {
     min-width: 145px;
-    border-radius: 0.65rem;
-    font-weight: 700;
 }
-
-.truck-calculations-page #truckCalculationFilters .btn {
-    min-height: 42px;
-    font-size: calc(0.9rem + 2px);
-}
-
-/* --------------------------------------------------------------------------
-   Summary Cards
-   -------------------------------------------------------------------------- */
 
 .truck-calculations-page .calculation-summary-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
+}
+
+.truck-calculations-page .calculation-summary-section {
+    padding: 1rem;
+    border: 1px solid var(--fc-blue);
+    border-radius: var(--fc-radius-lg);
+    background: #39769f;
+    box-shadow: var(--fc-shadow);
 }
 
 .truck-calculations-page .calculation-summary-card {
@@ -614,29 +1135,17 @@ th {
     gap: 1rem;
     min-width: 0;
     padding: 1.2rem;
-    border: 1px solid var(--calc-border);
-    border-radius: 1rem;
-    background: linear-gradient(145deg, #fff, #f0f6fc);
-    box-shadow: 0 5px 18px rgba(31, 53, 77, 0.05);
+    border: 1px solid #d5e5f1;
+    border-radius: var(--fc-radius);
+    background: linear-gradient(145deg, #fff, #edf5fb);
+    transition:
+        translate var(--fc-fast),
+        box-shadow var(--fc-fast);
 }
 
-.truck-calculations-page .calculation-summary-icon {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 3.1rem;
-    height: 3.1rem;
-    border-radius: 0.85rem;
-    background: #edf4fb;
-    color: var(--calc-primary);
-    font-size: 1.35rem;
-}
-
-.truck-calculations-page .calculation-summary-section {
-    padding: 1rem;
-    border: 1px solid #a8d5b5;
-    border-radius: 1.1rem;
-    background: #c6e5d0;
+.truck-calculations-page .calculation-summary-card:hover {
+    translate: 0 -3px;
+    box-shadow: var(--fc-shadow);
 }
 
 .truck-calculations-page .calculation-summary-card > div:last-child {
@@ -645,29 +1154,26 @@ th {
     min-width: 0;
 }
 
-.truck-calculations-page .calculation-summary-card span {
-    margin-bottom: 0.3rem;
-    color: var(--calc-muted);
-    font-size: calc(0.82rem + 2px);
+.truck-calculations-page .calculation-summary-card :is(span, small) {
+    color: var(--fc-muted);
+    font-size: 0.95rem;
     font-weight: 600;
 }
 
 .truck-calculations-page .calculation-summary-card strong {
-    color: var(--calc-text);
-    font-size: calc(1.45rem + 2px);
+    font-size: 1.55rem;
     font-weight: 800;
-    line-height: 1.3;
     overflow-wrap: anywhere;
 }
 
-.truck-calculations-page .calculation-summary-card small {
-    color: var(--calc-muted);
-    font-size: 0.85rem;
+.truck-calculations-page .calculation-summary-icon {
+    background: var(--fc-tint);
+    color: var(--fc-blue);
 }
 
 .truck-calculations-page .calculation-summary-total {
     border-color: #c8e9df;
-    background: linear-gradient(135deg, #e5f7f2, #f8fdfb);
+    background: linear-gradient(145deg, #f5fcf9, #e5f5ee);
 }
 
 .truck-calculations-page .calculation-summary-total .calculation-summary-icon {
@@ -679,101 +1185,42 @@ th {
     color: #168a78;
 }
 
-/* --------------------------------------------------------------------------
-   Results Table
-   -------------------------------------------------------------------------- */
-
-.truck-calculations-page .calculation-results-heading {
-    margin-bottom: 1rem;
-}
-
-/* Put the selection button on the right in RTL layout */
-.truck-calculations-page .calculation-results-heading #selectVisibleTrucks {
+.truck-calculations-page #selectVisibleTrucks {
     order: -1;
 }
 
 .truck-calculations-page .calculation-table {
     min-width: 850px;
-    border-collapse: separate;
-    border-spacing: 0;
     background: #fff;
-    font-size: calc(0.9rem + 2px);
 }
 
 .truck-calculations-page .calculation-table thead th {
-    padding: 1rem 0.85rem;
-    border-top: 1px solid var(--calc-border);
-    border-bottom: 1px solid var(--calc-border);
     background: #eaf1f8;
     color: #344f6b;
-    font-size: calc(0.82rem + 2px);
-    font-weight: 800;
-    white-space: nowrap;
 }
 
-.truck-calculations-page .calculation-table thead th:first-child {
-    border-radius: 0 0.65rem 0 0;
-}
-
-.truck-calculations-page .calculation-table thead th:last-child {
-    border-radius: 0.65rem 0 0 0;
-}
-
-.truck-calculations-page .calculation-table tbody td {
-    padding: 1rem 0.85rem;
-    border-bottom: 1px solid #edf1f5;
-    color: #405268;
-    vertical-align: middle;
+.truck-calculations-page .calculation-table tbody tr {
+    cursor: pointer;
 }
 
 .truck-calculations-page .calculation-table tbody tr:nth-child(odd) > td {
     background-color: #f0f5fc;
 }
-
-.truck-calculations-page .calculation-table tbody tr:nth-child(even) > td {
-    background-color: #fff;
+.truck-calculations-page .calculation-table tbody tr.is-selected > td {
+    background-color: #dbecff;
 }
-
 .truck-calculations-page .calculation-table tbody tr:hover > td {
     background-color: #cfe4ff;
-    border-top-color: #a9cbed;
-    border-bottom-color: #a9cbed;
-}
-
-.truck-calculations-page .calculation-table tbody tr:hover > td:first-child {
-    border-right: 4px solid #2878c7;
-}
-
-.truck-calculations-page .calculation-table tbody tr:hover > td:last-child {
-    border-left: 4px solid #2878c7;
-}
-
-.truck-calculations-page .calculation-table tbody tr.is-selected > td {
-    background-color: #eaf4ff;
-    border-bottom-color: #dceafa;
-}
-
-.truck-calculations-page .calculation-table tbody tr {
-    cursor: pointer;
-    transition: background-color 0.2s ease;
 }
 
 .truck-calculations-page .calculation-table .form-check-input {
     width: 1.15rem;
     height: 1.15rem;
     margin: 0;
-    border-color: #b8c6d4;
-    cursor: pointer;
-    accent-color: var(--calc-primary);
-}
-
-.truck-calculations-page .calculation-table .form-check-input:checked {
-    background-color: var(--calc-primary);
-    border-color: var(--calc-primary);
 }
 
 .truck-calculations-page .calculation-truck-id {
-    color: var(--calc-primary) !important;
+    color: var(--fc-blue) !important;
     font-weight: 800;
     white-space: nowrap;
 }
@@ -786,29 +1233,48 @@ th {
 }
 
 .truck-calculations-page .calculation-fruit-tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.28rem 0.6rem;
+    padding: 0.2rem 0.6rem;
     border-radius: 2rem;
-    background: #edf4fb;
+    background: var(--fc-tint);
     color: #315d85;
-    font-size: calc(0.78rem + 2px);
+    font-size: 0.9rem;
     font-weight: 700;
     white-space: nowrap;
 }
 
 .truck-calculations-page .calculation-row-amount {
     color: #168a78;
-    font-size: 1.05rem;
     font-weight: 800;
     white-space: nowrap;
 }
 
-/* --------------------------------------------------------------------------
-   Loading, Empty and Error States
-   -------------------------------------------------------------------------- */
+.truck-calculations-page .calculation-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-width: 115px;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 2rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
 
-.truck-calculations-page .calculation-state {
+.truck-calculations-page .calculation-status-completed {
+    color: #147548;
+    background: #d9f3e5;
+    border-color: #a9dfbf;
+}
+.truck-calculations-page .calculation-status-pending {
+    color: #9a6500;
+    background: #fff0c7;
+    border-color: #ebd28d;
+}
+
+/* :not(.d-none) keeps the JavaScript show/hide working */
+.truck-calculations-page .calculation-state:not(.d-none) {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -820,32 +1286,17 @@ th {
 }
 
 .truck-calculations-page .calculation-state > i {
-    color: #9aabba;
+    color: #8499ae;
     font-size: 2.5rem;
 }
-
-.truck-calculations-page .calculation-state p {
-    margin: 0;
-    color: var(--calc-muted);
-    font-size: calc(0.9rem + 2px);
-}
-
-.truck-calculations-page .calculation-state h6 {
-    margin: 0;
-    color: var(--calc-text);
-    font-size: 1.1rem;
-    font-weight: 800;
-}
-
 .truck-calculations-page #calculationError > i {
     color: #dc6b6b;
 }
+.truck-calculations-page .calculation-state p {
+    color: var(--fc-muted);
+}
 
-/* --------------------------------------------------------------------------
-   Load More
-   -------------------------------------------------------------------------- */
-
-.truck-calculations-page .calculation-load-more {
+.truck-calculations-page .calculation-load-more:not(.d-none) {
     display: flex;
     justify-content: center;
     padding: 1.5rem 0 0.5rem;
@@ -853,40 +1304,30 @@ th {
 
 .truck-calculations-page .calculation-load-more .btn {
     min-width: 180px;
-    border-radius: 0.65rem;
-    font-size: 0.95rem;
-    font-weight: 700;
 }
 
-/* --------------------------------------------------------------------------
-   Footer
-   -------------------------------------------------------------------------- */
-
 .truck-calculations-page .calculation-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 1.25rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--calc-border);
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid #c6cbd1;
+    border-radius: var(--fc-radius);
+    background: #e2e5e9;
+    box-shadow: var(--fc-shadow-sm);
 }
 
 .truck-calculations-page .calculation-footer > span {
-    color: var(--calc-muted);
-    font-size: calc(0.82rem + 2px);
+    color: #495057;
+    font-size: 0.97rem;
+    font-weight: 600;
 }
 
-.truck-calculations-page .calculation-footer .btn {
-    border-radius: 0.6rem;
-    font-size: 0.92rem;
-}
-
-/* --------------------------------------------------------------------------
-   Responsive
-   -------------------------------------------------------------------------- */
-
+/* 17 · Responsive ========================================================== */
 @media (max-width: 991.98px) {
+    .site-navbar .navbar-collapse {
+        max-height: calc(100vh - 80px);
+        overflow-y: auto;
+    }
+
     .truck-calculations-page .calculation-summary-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -897,201 +1338,513 @@ th {
 }
 
 @media (max-width: 767.98px) {
+    main
+        :is(
+            form,
+            .container,
+            .card,
+            .alert,
+            .alert-holiday,
+            .alert-withdrawal,
+            div.mx-auto
+        ):is(.w-25, .w-50, .w-75) {
+        width: 100% !important;
+    }
+
+    main .card.p-4 {
+        padding: 1rem !important;
+    }
+    form.form-control {
+        padding: 1rem;
+    }
+
+    /* some tables have no .table-responsive wrapper */
+    main .card:has(> .table) {
+        overflow-x: auto;
+    }
+
+    .table > :not(caption) > * > * {
+        padding: 0.5rem;
+    }
+
+    /* purchase list: centred title no longer overlaps the search box */
+    .position-relative.d-flex:has(> h4.position-absolute) {
+        flex-direction: column;
+    }
+    .position-relative > h4.position-absolute {
+        position: static !important;
+        order: -1;
+        transform: none !important;
+    }
+
     .truck-calculations-page {
         padding: 0.65rem;
     }
-
-    .truck-calculations-page .calculation-hero {
-        align-items: flex-start;
-        flex-direction: column;
-        padding: 1.35rem;
-    }
-
-    .truck-calculations-page .calculation-hero-title {
-        font-size: 1.45rem;
-    }
-
-    .truck-calculations-page .calculation-hero-icon {
-        width: 3.4rem;
-        height: 3.4rem;
-        font-size: 1.5rem;
-    }
-
     .truck-calculations-page .calculation-panel {
         padding: 1rem;
     }
 
-    .truck-calculations-page .calculation-summary-grid {
+    .truck-calculations-page .calculation-hero,
+    .truck-calculations-page .calculation-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .truck-calculations-page .calculation-hero {
+        padding: 1.35rem;
+    }
+    .truck-calculations-page .calculation-hero-title {
+        font-size: 1.45rem;
+    }
+
+    .truck-calculations-page .calculation-summary-grid,
+    .truck-calculations-page .calculation-fruit-list {
         grid-template-columns: 1fr;
-        gap: 0.7rem;
     }
 
     .truck-calculations-page .calculation-summary-card:last-child {
         grid-column: auto;
     }
-
-    .truck-calculations-page .calculation-summary-card {
-        padding: 1rem;
-    }
-
-    .truck-calculations-page .calculation-summary-card strong {
-        font-size: 1.35rem;
-    }
-
-    .truck-calculations-page .calculation-fruit-list {
-        grid-template-columns: 1fr;
-    }
-
-    .truck-calculations-page .calculation-results-heading {
-        align-items: center;
-    }
-
-    .truck-calculations-page .calculation-footer {
-        align-items: flex-start;
-        flex-direction: column;
-    }
 }
 
 @media (max-width: 420px) {
+    .tab {
+        padding-inline: 18px;
+    }
     .truck-calculations-page .calculation-hero-content {
         align-items: flex-start;
         gap: 0.8rem;
     }
-
     .truck-calculations-page .calculation-hero-description {
-        font-size: 0.87rem;
-    }
-
-    .truck-calculations-page .calculation-readonly-badge {
-        font-size: 0.85rem;
+        font-size: 0.9rem;
     }
 }
 
-/* --------------------------------------------------------------------------
-   Truck Status
-   -------------------------------------------------------------------------- */
+/* 18 · Reduced motion & print ============================================== */
+/* With reduced motion on, keep soft fades and drop the movement */
+@media (prefers-reduced-motion: reduce) {
+    @keyframes fc-rise {
+        from {
+            opacity: 0;
+        }
+    }
 
-.truck-calculations-page .calculation-status {
-    display: inline-flex;
+    *,
+    *::before,
+    *::after {
+        transition-property:
+            color, background-color, border-color, opacity !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@media print {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        box-shadow: none !important;
+    }
+
+    html,
+    body {
+        background: #fff;
+    }
+
+    .card {
+        background: #fff;
+    }
+}
+
+/* ==========================================
+   TRUCK META — DEEP TEAL DASHBOARD
+========================================== */
+
+/* Main truck information card */
+.card.card-background:has(> .row.text-center.fw-bold.fs-6) {
+    position: relative;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at 0% 0%,
+            rgba(113, 190, 207, 0.2),
+            transparent 38%
+        ),
+        linear-gradient(125deg, #12374f 0%, #164b65 48%, #17647a 100%) !important;
+
+    border: 1px solid rgba(166, 216, 229, 0.25) !important;
+    border-radius: 1.15rem;
+
+    box-shadow:
+        0 10px 28px rgba(14, 49, 70, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Decorative background highlight */
+.card.card-background:has(> .row.text-center.fw-bold.fs-6)::before {
+    content: "";
+    position: absolute;
+    top: -65px;
+    left: -45px;
+    width: 190px;
+    height: 190px;
+    border: 18px solid rgba(255, 255, 255, 0.045);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* Information row — actual spacing between tiles */
+.card.card-background:has(> .row.text-center.fw-bold.fs-6)
+    > .row.text-center.fw-bold.fs-6 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+}
+
+/* Individual information tiles */
+.card.card-background:has(> .row.text-center.fw-bold.fs-6)
+    > .row.text-center.fw-bold.fs-6
+    > .mb-3 {
+    position: relative;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    margin: 0 !important;
+
+    min-height: 82px;
+    padding: 0.85rem 0.75rem;
+
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.45rem;
-    min-width: 115px;
-    padding: 0.45rem 0.75rem;
-    border: 1px solid transparent;
-    border-radius: 2rem;
-    font-size: 0.88rem;
-    font-weight: 800;
-    white-space: nowrap;
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
-}
 
-.truck-calculations-page .calculation-status:hover {
-    transform: translateY(-2px);
-}
+    background: rgba(224, 243, 250, 0.105) !important;
 
-.truck-calculations-page .calculation-status i {
-    font-size: 1rem;
-}
-
-/* Completed */
-.truck-calculations-page .calculation-status-completed {
-    color: #147548;
-    background: #d9f3e5;
-    border-color: #a9dfbf;
-}
-
-.truck-calculations-page .calculation-status-completed:hover {
-    box-shadow: 0 3px 9px rgba(20, 117, 72, 0.13);
-}
-
-/* Pending */
-.truck-calculations-page .calculation-status-pending {
-    color: #9a6500;
-    background: #fff0c7;
-    border-color: #ebd28d;
-}
-
-/* ==========================================================================
-   Truck Calculations - Five Section Layout
-   ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   1. Page Header
-   Keep existing CSS unchanged.
-   -------------------------------------------------------------------------- */
-
-/* --------------------------------------------------------------------------
-   2. Filters
-   Keep existing CSS unchanged.
-   -------------------------------------------------------------------------- */
-
-/* --------------------------------------------------------------------------
-   3. Summary Section
-   -------------------------------------------------------------------------- */
-
-.truck-calculations-page .calculation-summary-section {
-    padding: 1rem;
-    border: 1px solid #245b8f;
-    border-radius: 1.1rem;
-    background: #39769f;
-    box-shadow: 0 6px 22px rgba(31, 70, 110, 0.12);
-}
-
-/* Summary Cards */
-.truck-calculations-page .calculation-summary-card {
-    border-color: #d5e5f1;
-    background: linear-gradient(145deg, #ffffff, #edf5fb);
-}
-
-/* Total Card */
-.truck-calculations-page .calculation-summary-total {
-    border-color: #c8e9df;
-    background: linear-gradient(145deg, #f5fcf9, #e5f5ee);
-}
-
-/* --------------------------------------------------------------------------
-   4. Results / Table
-   Keep existing CSS unchanged.
-   -------------------------------------------------------------------------- */
-
-/* --------------------------------------------------------------------------
-   5. Separate Footer
-   -------------------------------------------------------------------------- */
-
-.truck-calculations-page .calculation-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-
-    margin-top: 1rem;
-    padding: 1rem 1.25rem;
-
-    border: 1px solid #c6cbd1;
+    border: 1px solid rgba(202, 232, 241, 0.15) !important;
     border-radius: 0.85rem;
 
-    background: #e2e5e9;
-    box-shadow: 0 4px 12px rgba(31, 53, 77, 0.06);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.055),
+        0 3px 9px rgba(5, 28, 43, 0.08);
+
+    color: #f5f9fc !important;
+
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
 }
 
-.truck-calculations-page .calculation-footer > span {
-    color: #495057;
-    font-size: calc(0.82rem + 2px);
+/* Remove all previously generated symbols */
+.card.card-background:has(> .row.text-center.fw-bold.fs-6)
+    > .row.text-center.fw-bold.fs-6
+    > .mb-3::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* Information labels */
+.card.card-background:has(> .row.text-center.fw-bold.fs-6)
+    > .row.text-center.fw-bold.fs-6
+    .text-secondary {
+    color: #b9d3df !important;
+    font-size: 0.9em;
     font-weight: 600;
 }
 
-.truck-calculations-page .calculation-footer .btn {
-    border-radius: 0.6rem;
-    font-size: 0.92rem;
+/* Information values */
+.card.card-background:has(> .row.text-center.fw-bold.fs-6)
+    > .row.text-center.fw-bold.fs-6
+    > .mb-3 {
+    line-height: 1.7;
 }
 
-/* Footer Responsive */
+/* Subtle tile hover */
+.card.card-background:has(> .row.text-center.fw-bold.fs-6)
+    > .row.text-center.fw-bold.fs-6
+    > .mb-3:hover {
+    background: rgba(224, 243, 250, 0.16) !important;
+    border-color: rgba(202, 232, 241, 0.28) !important;
+    box-shadow: 0 5px 13px rgba(5, 28, 43, 0.12);
+}
+
+/* Purchase progress and status row */
+.card.card-background:has(> .row.text-center.fw-bold.fs-6)
+    > .row.text-center.fw-bold.fs-6
+    > .d-flex {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+/* Responsive layout */
 @media (max-width: 767.98px) {
-    .truck-calculations-page .calculation-footer {
-        align-items: flex-start;
-        flex-direction: column;
+    .card.card-background:has(> .row.text-center.fw-bold.fs-6)
+        > .row.text-center.fw-bold.fs-6 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+
+    .card.card-background:has(> .row.text-center.fw-bold.fs-6)
+        > .row.text-center.fw-bold.fs-6
+        > .mb-3 {
+        min-height: 72px;
+    }
+}
+
+@media (max-width: 420px) {
+    .card.card-background:has(> .row.text-center.fw-bold.fs-6)
+        > .row.text-center.fw-bold.fs-6 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================
+   MODALS — SMOOTH FADE-DOWN ANIMATION
+========================================= */
+
+/* Initial state */
+body .modal .modal-dialog > .modal-content {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0) scale(0.985);
+    transition:
+        opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Visible state */
+body .modal.show .modal-dialog > .modal-content {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Smooth backdrop appearance */
+body .modal.fade {
+    transition: opacity 200ms ease-in;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    body .modal .modal-dialog > .modal-content {
+        transition: none !important;
+    }
+}
+
+/* ==========================================
+   STRAWBERRY BILL — DANGER RED THEME
+========================================== */
+
+.strawberry-bill-info-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at 0% 0%,
+            rgba(255, 255, 255, 0.16),
+            transparent 38%
+        ),
+        linear-gradient(135deg, #881337 0%, #9f1239 48%, #be123c 100%) !important;
+
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 1.2rem;
+
+    box-shadow:
+        0 10px 28px rgba(136, 19, 55, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Decorative corner ring */
+.strawberry-bill-info-card::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -65px;
+    left: -45px;
+    width: 190px;
+    height: 190px;
+    border: 18px solid rgba(255, 255, 255, 0.07);
+    border-radius: 50%;
+    pointer-events: none;
+    column-gap: 0.2rem;
+}
+
+/* Card heading */
+.strawberry-bill-info-card h2 {
+    color: #fff !important;
+}
+
+/* Information tiles */
+.strawberry-bill-info-card > .row.text-center > .mb-3 {
+    padding: 0.85rem 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-inline-start: 3px solid rgba(255, 255, 255, 0.35);
+    border-radius: 0.85rem;
+
+    background: rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+/* Information labels */
+.strawberry-bill-info-card .text-muted {
+    color: #f3bdcd !important;
+}
+
+/* Information values */
+.strawberry-bill-info-card .fs-5 {
+    color: #fff !important;
+}
+
+/* Override the existing danger/success text colors inside this card */
+.strawberry-bill-info-card .text-danger,
+.strawberry-bill-info-card .text-success,
+.strawberry-bill-info-card .text-secondary {
+    color: #fff !important;
+}
+
+/* Tile hover */
+.strawberry-bill-info-card > .row.text-center > .mb-3:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 5px 13px rgba(65, 5, 25, 0.12);
+}
+
+/* ==========================================
+   NORMAL BILL — NAVY BLUE THEME
+========================================== */
+
+.normal-bill-info-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at 0% 0%,
+            rgba(113, 190, 207, 0.2),
+            transparent 38%
+        ),
+        linear-gradient(125deg, #12374f 0%, #164b65 48%, #17647a 100%) !important;
+
+    border: 1px solid rgba(166, 216, 229, 0.25) !important;
+    border-radius: 1.2rem;
+
+    box-shadow:
+        0 10px 28px rgba(14, 49, 70, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Decorative corner ring */
+.normal-bill-info-card::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -65px;
+    left: -45px;
+    width: 190px;
+    height: 190px;
+    border: 18px solid rgba(255, 255, 255, 0.07);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* Heading */
+.normal-bill-info-card h2 {
+    color: #fff !important;
+}
+
+/* Information tiles */
+.normal-bill-info-card > .row.text-center > .mb-3,
+.normal-bill-info-card > .row.text-center > div:not(.mb-3) {
+    padding: 0.85rem 0.75rem;
+    border: 1px solid rgba(202, 232, 241, 0.15);
+    border-inline-start: 3px solid rgba(40, 166, 160, 0.85);
+    border-radius: 0.85rem;
+
+    background: rgba(224, 243, 250, 0.105);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+/* Labels */
+.normal-bill-info-card .text-muted {
+    color: #b9d3df !important;
+}
+
+/* Values */
+.normal-bill-info-card .fs-5 {
+    color: #f5f9fc !important;
+}
+
+/* Override contextual text colors inside the information card */
+.normal-bill-info-card .text-danger,
+.normal-bill-info-card .text-success,
+.normal-bill-info-card .text-secondary {
+    color: #fff !important;
+}
+
+/* Tile hover */
+.normal-bill-info-card > .row.text-center > div:hover {
+    background: rgba(224, 243, 250, 0.16);
+    border-color: rgba(202, 232, 241, 0.28);
+    box-shadow: 0 5px 13px rgba(5, 28, 43, 0.12);
+}
+
+/* ==========================================
+   BILL INFORMATION — SPACED GRID LAYOUT
+========================================== */
+
+/* Both normal and strawberry bill information rows */
+.normal-bill-info-card > .row.text-center,
+.strawberry-bill-info-card > .row.text-center {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem !important;
+    width: 100%;
+    margin: 0 !important;
+}
+
+/* Reset Bootstrap column sizing and create separate tiles */
+.normal-bill-info-card > .row.text-center > div,
+.strawberry-bill-info-card > .row.text-center > div {
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0;
+    margin: 0 !important;
+}
+
+/* Responsive: two columns on tablets */
+@media (max-width: 767.98px) {
+    .normal-bill-info-card > .row.text-center,
+    .strawberry-bill-info-card > .row.text-center {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem !important;
+    }
+}
+
+/* One column on very small screens */
+@media (max-width: 420px) {
+    .normal-bill-info-card > .row.text-center,
+    .strawberry-bill-info-card > .row.text-center {
+        grid-template-columns: 1fr;
     }
 }
