@@ -51,19 +51,19 @@
             </div>
 
             <div class="col-md-4">
-                <label class="form-label">عدد الصناديق</label>
+                <label class="form-label">عدد البرانيك</label>
 
                 <input type="number" min="1" name="fruits[__INDEX__][number_of_boxes]" class="form-control">
             </div>
 
             <div class="col-md-4">
-                <label class="form-label">عدد صناديق الفئة الثانية</label>
+                <label class="form-label">عدد برانيك الفئة الثانية</label>
 
                 <input type="number" name="fruits[__INDEX__][second_class_boxes]" class="form-control">
             </div>
 
             <div class="col-md-4">
-                <label class="form-label">عدد صناديق الفئة الثالثة</label>
+                <label class="form-label">عدد برانيك الفئة الثالثة</label>
 
                 <input type="number" name="fruits[__INDEX__][third_class_boxes]" class="form-control">
             </div>

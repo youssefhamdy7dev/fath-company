@@ -70,7 +70,7 @@ class UpdateBillRequest extends FormRequest
 
             'items.*.box_class.required' => 'الفئة مطلوبة.',
             'items.*.price.required'     => 'الفئة السعرية مطلوبة.',
-            'items.*.total_boxes.required' => 'عدد الصناديق مطلوب.',
+            'items.*.total_boxes.required' => 'عدد البرانيك مطلوب.',
             'items.*.total_amount.required' => 'المبلغ الإجمالي مطلوب.',
         ];
     }

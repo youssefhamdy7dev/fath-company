@@ -105,6 +105,7 @@ class StrawberryTruckController extends Controller
             )
             ->with([
                 'driver',
+                'strawberryBill',
                 'truckFruits.client',
             ]);
 
@@ -262,7 +263,7 @@ class StrawberryTruckController extends Controller
 
                 if (in_array($combination, $submittedCombinations, true)) {
                     throw ValidationException::withMessages([
-                        'fruits' => 'لا يمكن إضافة نفس الصنف ونوع الصندوق أكثر من مرة.',
+                        'fruits' => 'لا يمكن إضافة نفس الصنف ونوع البرنيكة أكثر من مرة.',
                     ]);
                 }
 
@@ -297,7 +298,7 @@ class StrawberryTruckController extends Controller
 
             if ($validated['total_boxes'] < $totalPurchasedBoxes) {
                 throw ValidationException::withMessages([
-                    'total_boxes' => 'لا يمكن تقليل إجمالي صناديق العربة عن الكمية التي تم شراؤها بالفعل.',
+                    'total_boxes' => 'لا يمكن تقليل إجمالي برانيك العربة عن الكمية التي تم شراؤها بالفعل.',
                 ]);
             }
 
@@ -318,7 +319,7 @@ class StrawberryTruckController extends Controller
 
                     if ($fruitData['number_of_boxes'] < $purchasedBoxes) {
                         throw ValidationException::withMessages([
-                            'fruits' => 'لا يمكن تقليل عدد الصناديق عن الكمية التي تم شراؤها بالفعل.',
+                            'fruits' => 'لا يمكن تقليل عدد البرانيك عن الكمية التي تم شراؤها بالفعل.',
                         ]);
                     }
 

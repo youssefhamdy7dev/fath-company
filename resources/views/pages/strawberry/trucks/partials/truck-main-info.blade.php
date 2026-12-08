@@ -27,7 +27,7 @@
         </div>
 
         <div class="col-md-4 mb-3">
-            <span class="text-secondary d-block">عدد الصناديق</span>
+            <span class="text-secondary d-block">عدد البرانيك</span>
             {{ transform_numeric_value($truck->total_boxes) }}
         </div>
 
@@ -43,7 +43,7 @@
 
         @if ($truck->total_second_class_boxes > 0)
             <div class="col-md-4 mb-3">
-                <span class="text-secondary d-block">عدد صناديق الفئة الثانية</span>
+                <span class="text-secondary d-block">عدد برانيك الفئة الثانية</span>
                 <span class="text-danger">
                     {{ transform_numeric_value($truck->total_second_class_boxes) }}
                 </span>
@@ -57,7 +57,7 @@
 
         @if ($truck->total_third_class_boxes > 0)
             <div class="col-md-4 mb-3">
-                <span class="text-secondary d-block">عدد صناديق الفئة الثالثة</span>
+                <span class="text-secondary d-block">عدد برانيك الفئة الثالثة</span>
                 {{ transform_numeric_value($truck->total_third_class_boxes) }}
             </div>
         @endif
@@ -82,7 +82,10 @@
                 @endif
             </div>
 
-            <x-status-chip type="completed" :value="$truck->numberOfBoughtBoxes >= $truck->total_boxes" />
+            <div class="d-flex gap-2">
+                <x-status-chip type="completed" :value="$truck->numberOfBoughtBoxes >= $truck->total_boxes" />
+                <x-status-chip type="billed" :value="$truck->strawberryBill ? true : false" />
+            </div>
         </div>
     </div>
 </div>

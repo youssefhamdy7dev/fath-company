@@ -18,6 +18,8 @@
             <x-dashboard-card title="عربات الفراولة" icon="bi-truck-front-fill" color="primary" :link="route('strawberry-trucks.index')" />
 
             <x-dashboard-card title="تحصيل الفراولة" icon="bi-cash-stack" color="success" :link="route('strawberry-customer-payments.index')" />
+
+            <x-dashboard-card title="فواتير الفراولة" icon="bi-receipt" color="danger" :link="route('strawberry-bills.index')" />
         </div>
     </div>
 @endsection

@@ -29,9 +29,13 @@
                     </th>
 
                     <td>{{ $truck->fruit_names }}</td>
+
                     <td>{{ transform_numeric_value($truck->total_boxes) }}</td>
+
                     <td>{{ transform_numbers($truck->date->format('d-m-Y')) }}</td>
+
                     <td>{{ $truck->driver?->name ?? '—' }}</td>
+
                     <td>{{ $truck->client_names ?? 'مشتروات' }}</td>
 
                     <td>

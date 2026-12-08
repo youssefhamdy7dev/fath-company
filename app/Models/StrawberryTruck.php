@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class StrawberryTruck extends Model
 {
@@ -43,6 +44,13 @@ class StrawberryTruck extends Model
             ->orderBy('fruit_type', 'ASC');
     }
 
+    /**
+     * Get the bill associated with this truck.
+     */
+    public function strawberryBill(): HasOne
+    {
+        return $this->hasOne(StrawberryBill::class);
+    }
     /*
     |--------------------------------------------------------------------------
     | Accessors

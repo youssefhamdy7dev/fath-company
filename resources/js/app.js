@@ -140,8 +140,10 @@ window.initDeleteHandler = function (resourceName) {
         truck: 'العربة',
         purchase: 'مشتروات العميل',
         payment: 'تحصيل العميل',
+        bill: 'الفاتورة',
+        strawberryPurchase: 'مشتروات فراولة العميل',
         strawberryPayment: 'تحصيل فراولة العميل',
-        bill: 'الفاتورة'
+        strawberryBill: 'فاتورة فراولة',
     };
 
     if (!deleteModal || !deleteForm) return;

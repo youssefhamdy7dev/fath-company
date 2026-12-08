@@ -55,6 +55,14 @@
                             </label>
                         </div>
                     @endforeach
+                    <div class="form-check">
+                        <input class="form-check-input bill-client-checkbox" type="checkbox" value="unassigned"
+                            id="billClientUnassigned" checked>
+
+                        <label class="form-check-label" for="billClientUnassigned">
+                            مشتروات
+                        </label>
+                    </div>
                 </div>
             </div>
         </div>

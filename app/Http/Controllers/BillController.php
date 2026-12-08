@@ -35,8 +35,6 @@ class BillController extends Controller
                 ->get();
 
             $bills->each(function ($bill) {
-                // Keep the original bill price; JavaScript applies the display rounding
-                // to each bill before calculating the filtered client total.
                 $bill->setAttribute('index_bill_price', (float) $bill->bill_price);
             });
 
@@ -45,6 +43,29 @@ class BillController extends Controller
                 'bills' => $bills,
             ];
         });
+
+        // Bills that also contain purchases without an assigned client.
+        $unassignedBills = Bill::whereHas('truck.truckFruits', function ($query) {
+            $query->whereNull('client_id');
+        })
+            ->with([
+                'truck',
+                'truck.truckFruits.fruit',
+                'truck.truckFruits.client',
+            ])
+            ->orderBy('billing_date', 'desc')
+            ->get();
+
+        $unassignedBills->each(function ($bill) {
+            $bill->setAttribute('index_bill_price', (float) $bill->bill_price);
+        });
+
+        if ($unassignedBills->isNotEmpty()) {
+            $groupedBills->push([
+                'client' => null,
+                'bills' => $unassignedBills,
+            ]);
+        }
 
         $clientOptions = $clients;
 

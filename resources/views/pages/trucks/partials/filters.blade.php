@@ -9,7 +9,7 @@
             </label>
 
             <input type="date" name="date" id="filter-date" class="globdatepicker form-control"
-                value="{{ $filters['date'] ?? '' }}">
+                value="{{ $filters['date'] ?? '' }}" autocomplete="off" placeholder="اختر التاريخ">
         </div>
 
         {{-- Drivers filter --}}

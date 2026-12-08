@@ -21,6 +21,8 @@
 
     @include('pages.strawberry.trucks.partials.truck-purchases-table')
 
+    @include('pages.strawberry.bills.partials.truck-bill-actions')
+
     @include('pages.strawberry.trucks.partials.truck-details-modal')
 
     @include('pages.strawberry.trucks.partials.add-customer-purchase')

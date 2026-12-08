@@ -40,7 +40,7 @@
                         value="{{ old('date', $truck->date->format('Y-m-d')) }}" class="globdatepicker"
                         autocomplete="off" />
 
-                    <x-form.input-group name="total_boxes" label="إجمالي عدد الصناديق" type="number" min="1"
+                    <x-form.input-group name="total_boxes" label="إجمالي عدد البرانيك" type="number" min="1"
                         value="{{ old('total_boxes', $truck->total_boxes) }}" />
                 </div>
 

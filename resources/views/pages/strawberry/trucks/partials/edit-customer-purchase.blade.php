@@ -58,7 +58,7 @@
 
             <div class="col-md-4">
                 <div class="form-div">
-                    <label class="form-label">عدد الصناديق</label>
+                    <label class="form-label">عدد البرانيك</label>
 
                     <input type="number" name="number_of_boxes" min="1" class="form-control"
                         value="{{ $purchase->number_of_boxes }}">

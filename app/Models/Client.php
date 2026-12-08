@@ -25,4 +25,12 @@ class Client extends Model
     {
         return $this->hasMany(TruckFruit::class);
     }
+
+    /**
+     * Get strawberry truck fruit records associated with this client.
+     */
+    public function strawberryTruckFruit(): HasMany
+    {
+        return $this->hasMany(StrawberryTruckFruit::class);
+    }
 }

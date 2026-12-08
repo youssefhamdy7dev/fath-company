@@ -135,7 +135,7 @@
 
                             <input type="text" id="date"
                                 class="form-control globdatepicker @error('date') is-invalid @enderror" name="date"
-                                value="{{ $displayDate }}" placeholder="اختر التاريخ" autocomplete="off">
+                                value="{{ $displayDate->format('Y-m-d') }}" placeholder="اختر التاريخ" autocomplete="off">
 
                         </div>
 

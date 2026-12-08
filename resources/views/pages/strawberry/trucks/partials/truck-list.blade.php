@@ -6,11 +6,12 @@
             <tr class="table-dark">
                 <th>#</th>
                 <th>الصنف / الأصناف</th>
-                <th>عدد الصناديق</th>
+                <th>عدد البرانيك</th>
                 <th>التاريخ</th>
                 <th>السائق</th>
                 <th>العميل</th>
                 <th>الحالة</th>
+                <th>الصرف</th>
                 <th>إجراءات</th>
             </tr>
         </thead>
@@ -38,6 +39,10 @@
 
                     <td>
                         <x-status-chip type="completed" :value="$truck->bought_boxes >= $truck->total_boxes" />
+                    </td>
+
+                    <td>
+                        <x-status-chip type="billed" :value="(bool) $truck->strawberryBill" />
                     </td>
 
                     <td class="d-flex justify-content-center gap-1">

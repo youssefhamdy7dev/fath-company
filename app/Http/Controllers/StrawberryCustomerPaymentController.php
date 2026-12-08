@@ -8,6 +8,7 @@ use App\Models\Customer;
 use App\Models\StrawberryCustomerPayment;
 use App\Models\StrawberryCustomerPurchase;
 use App\Services\StrawberryFinancialService;
+use App\Support\BusinessDate;
 use App\Support\CustomerLocations;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -386,7 +387,7 @@ class StrawberryCustomerPaymentController extends Controller
             'places.*' => ['string', Rule::in(array_keys($places))],
         ]);
 
-        $date = $validated['date'] ?? now()->toDateString();
+        $date = $validated['date'] ?? BusinessDate::toDateString();
 
         $displayDate = Carbon::parse($date);
 

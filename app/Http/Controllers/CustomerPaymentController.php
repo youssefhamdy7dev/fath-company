@@ -7,6 +7,7 @@ use App\Http\Requests\UpdatePaymentRequest;
 use App\Models\CustomerPayment;
 use App\Models\Customer;
 use App\Services\CustomerFinancialService;
+use App\Support\BusinessDate;
 use App\Support\CustomerLocations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -429,7 +430,7 @@ class CustomerPaymentController extends Controller
             'places.*' => ['string', Rule::in(array_keys($places))],
         ]);
 
-        $date = $validated['date'] ?? now()->toDateString();
+        $date = $validated['date'] ?? BusinessDate::toDateString();
 
         $displayDate = Carbon::parse($date);
 

@@ -39,7 +39,7 @@
                             </div>
 
                             <div class="col-md-4">
-                                <label class="form-label text-secondary">عدد الصناديق</label>
+                                <label class="form-label text-secondary">عدد البرانيك</label>
                                 <div class="fw-bold">
                                     {{ transform_numeric_value($fruit->number_of_boxes) }}
                                 </div>

@@ -1,7 +1,8 @@
-<div class="mb-5 border rounded p-3 bill-client-group" data-client-id="{{ $group['client']->id }}">
+<div class="mb-5 border rounded p-3 bill-client-group" data-client-id="{{ $group['client']?->id ?? 'unassigned' }}">
+
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <h4 class="mb-0 text-primary">
-            {{ $group['client']->name }}
+            {{ $group['client']?->name ?? 'مشتروات' }}
         </h4>
 
         <div class="fw-bold text-secondary bill-client-total d-none">
@@ -26,8 +27,16 @@
 
             <tbody>
                 @foreach ($group['bills'] as $bill)
+                    @php
+                        $groupTruckFruits =
+                            $bill->truck?->truckFruits->filter(function ($truckFruit) use ($group) {
+                                return $group['client']
+                                    ? (int) $truckFruit->client_id === (int) $group['client']->id
+                                    : is_null($truckFruit->client_id);
+                            }) ?? collect();
+                    @endphp
                     <tr class="bill-row" data-date="{{ $bill->truck?->date?->format('Y-m-d') }}"
-                        data-fruit-ids="{{ $bill->truck?->truckFruits->pluck('fruit_id')->unique()->implode(',') }}"
+                        data-fruit-ids="{{ $groupTruckFruits->pluck('fruit_id')->unique()->implode(',') }}"
                         data-amount="{{ $bill->index_bill_price }}">
                         <td class="bill-row-number">
                             {{ transform_numbers($loop->iteration) }}
@@ -46,7 +55,7 @@
                         </td>
 
                         <td>
-                            {{ $bill->truck->fruit_names }}
+                            {{ $groupTruckFruits->pluck('fruit.name')->filter()->unique()->implode(' - ') }}
                         </td>
 
                         <td>

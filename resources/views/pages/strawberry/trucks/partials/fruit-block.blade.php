@@ -71,7 +71,7 @@
         </div>
 
         <div class="col-md-4">
-            <label class="form-label">عدد الصناديق</label>
+            <label class="form-label">عدد البرانيك</label>
 
             <input type="number" min="1" name="fruits[{{ $index }}][number_of_boxes]"
                 class="form-control" value="{{ $fruitData['number_of_boxes'] ?? '' }}">
@@ -82,14 +82,14 @@
         </div>
 
         <div class="col-md-4">
-            <label class="form-label">عدد صناديق الفئة الثانية</label>
+            <label class="form-label">عدد برانيك الفئة الثانية</label>
 
             <input type="number" name="fruits[{{ $index }}][second_class_boxes]" class="form-control"
                 value="{{ $fruitData['second_class_boxes'] ?? '' }}">
         </div>
 
         <div class="col-md-4">
-            <label class="form-label">عدد صناديق الفئة الثالثة</label>
+            <label class="form-label">عدد برانيك الفئة الثالثة</label>
 
             <input type="number" name="fruits[{{ $index }}][third_class_boxes]" class="form-control"
                 value="{{ $fruitData['third_class_boxes'] ?? '' }}">

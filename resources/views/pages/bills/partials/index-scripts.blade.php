@@ -3,8 +3,13 @@
         const dateFrom = document.getElementById('billDateFrom');
         const dateTo = document.getElementById('billDateTo');
 
-        const clientCheckboxes = document.querySelectorAll('.bill-client-checkbox');
-        const fruitCheckboxes = document.querySelectorAll('.bill-fruit-checkbox');
+        const clientCheckboxes = document.querySelectorAll(
+            '.bill-client-checkbox'
+        );
+
+        const fruitCheckboxes = document.querySelectorAll(
+            '.bill-fruit-checkbox'
+        );
 
         const clientsCount = document.getElementById('clientsSelectionCount');
         const fruitsCount = document.getElementById('fruitsSelectionCount');
@@ -16,28 +21,27 @@
 
         const pageSize = 5;
 
+        // Initially clear all selections without hiding any bills.
+        clientCheckboxes.forEach(checkbox => {
+            checkbox.checked = false;
+        });
+
+        fruitCheckboxes.forEach(checkbox => {
+            checkbox.checked = false;
+        });
+
         function getSelectedValues(checkboxes) {
-            const allValues = Array.from(checkboxes).map(checkbox => checkbox.value);
-            const selectedValues = Array.from(checkboxes)
+            return Array.from(checkboxes)
                 .filter(checkbox => checkbox.checked)
                 .map(checkbox => checkbox.value);
-
-            if (
-                selectedValues.length === 0 ||
-                selectedValues.length === allValues.length
-            ) {
-                return null;
-            }
-
-            return selectedValues;
         }
 
         function hasActiveFilters() {
             return Boolean(
                 dateFrom.value ||
                 dateTo.value ||
-                getSelectedValues(clientCheckboxes) ||
-                getSelectedValues(fruitCheckboxes)
+                getSelectedValues(clientCheckboxes).length ||
+                getSelectedValues(fruitCheckboxes).length
             );
         }
 
@@ -49,12 +53,14 @@
                 .filter(checkbox => checkbox.checked).length;
 
             clientsCount.textContent =
-                selectedClients === clientCheckboxes.length || selectedClients === 0 ?
+                selectedClients === 0 ||
+                selectedClients === clientCheckboxes.length ?
                 '(الكل)' :
                 `(${selectedClients})`;
 
             fruitsCount.textContent =
-                selectedFruits === fruitCheckboxes.length || selectedFruits === 0 ?
+                selectedFruits === 0 ||
+                selectedFruits === fruitCheckboxes.length ?
                 '(الكل)' :
                 `(${selectedFruits})`;
         }
@@ -74,6 +80,7 @@
 
         function renderPagination(group, visibleRows) {
             const pagination = group.querySelector('.bill-pagination');
+
             pagination.replaceChildren();
 
             const pageCount = Math.ceil(visibleRows.length / pageSize);
@@ -144,8 +151,9 @@
                 const rows = Array.from(group.querySelectorAll('.bill-row'));
 
                 const matchingRows = rows.filter(row => {
-                    const billDate = row.dataset.date;
-                    const billFruitIds = row.dataset.fruitIds
+                    const billDate = row.dataset.date || '';
+
+                    const billFruitIds = (row.dataset.fruitIds || '')
                         .split(',')
                         .filter(Boolean);
 
@@ -153,11 +161,15 @@
 
                     const matchesEndDate = !dateTo.value || billDate <= dateTo.value;
 
-                    const matchesClient = !selectedClients || selectedClients.includes(
-                    clientId);
+                    const matchesClient =
+                        selectedClients.length === 0 ||
+                        selectedClients.includes(clientId);
 
-                    const matchesFruit = !selectedFruits ||
-                        selectedFruits.some(fruitId => billFruitIds.includes(fruitId));
+                    const matchesFruit =
+                        selectedFruits.length === 0 ||
+                        selectedFruits.some(fruitId =>
+                            billFruitIds.includes(fruitId)
+                        );
 
                     return (
                         matchesStartDate &&
@@ -173,8 +185,7 @@
                 );
 
                 if (activeFilters) {
-                    // Sum each bill after applying the same nearest-10 rounding
-                    // used by the table display.
+                    // Sum each bill after applying nearest-10 rounding.
                     const total = matchingRows.reduce((sum, row) => {
                         return sum + getRoundedBillAmount(row.dataset.amount);
                     }, 0);
@@ -186,8 +197,10 @@
                     group.querySelector('.bill-pagination').classList.add('d-none');
 
                     rows.forEach(row => {
-                        row.style.display = matchingRows.includes(row) ? '' : 'none';
+                        row.style.display =
+                            matchingRows.includes(row) ? '' : 'none';
                     });
+
                 } else {
                     const currentPage = Number(group.dataset.currentPage || 1);
                     const startIndex = (currentPage - 1) * pageSize;
@@ -221,11 +234,11 @@
             dateTo.value = '';
 
             clientCheckboxes.forEach(checkbox => {
-                checkbox.checked = true;
+                checkbox.checked = false;
             });
 
             fruitCheckboxes.forEach(checkbox => {
-                checkbox.checked = true;
+                checkbox.checked = false;
             });
 
             clientGroups.forEach(group => {

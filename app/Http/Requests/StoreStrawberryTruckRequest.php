@@ -58,7 +58,7 @@ class StoreStrawberryTruckRequest extends FormRequest
             if ($sum !== $totalBoxes) {
                 $validator->errors()->add(
                     'total_boxes',
-                    'مجموع عدد الصناديق في الأصناف يجب أن يساوي إجمالي عدد الصناديق للعربة.'
+                    'مجموع عدد البرانيك في الأصناف يجب أن يساوي إجمالي عدد البرانيك للعربة.'
                 );
             }
 
@@ -126,7 +126,7 @@ class StoreStrawberryTruckRequest extends FormRequest
     {
         return [
             'date.required' => 'التاريخ مطلوب.',
-            'total_boxes.required' => 'إجمالي عدد الصناديق مطلوب.',
+            'total_boxes.required' => 'إجمالي عدد البرانيك مطلوب.',
             'freight.required' => 'النولون مطلوب.',
             'driver_id.exists' => 'السائق المحدد غير موجود.',
 
@@ -138,7 +138,7 @@ class StoreStrawberryTruckRequest extends FormRequest
             'fruits.*.client_id.exists' => 'العميل المحدد غير موجود.',
             'fruits.*.box_type.required' => 'اختر نوع البرنيكة.',
             'fruits.*.box_type.in' => 'نوع البرنيكة غير صالح.',
-            'fruits.*.number_of_boxes.required' => 'أدخل عدد الصناديق.',
+            'fruits.*.number_of_boxes.required' => 'أدخل عدد البرانيك.',
         ];
     }
 }
